@@ -15,20 +15,20 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://connect.marketing1minuto.com"),
-  title: "Centralizap",
+  metadataBase: new URL("https://painel.m1mconnect.com.br"),
+  title: "M1M Saúde",
   description: "Conecte. Atenda. Cres\u00e7a.",
   openGraph: {
-    title: "Centralizap",
+    title: "M1M Saúde",
     description: "Conecte. Atenda. Cres\u00e7a.",
-    url: "https://connect.marketing1minuto.com",
-    siteName: "Centralizap",
+    url: "https://painel.m1mconnect.com.br",
+    siteName: "M1M Saúde",
     images: [
       {
         url: "/m1m-connect-og.png",
         width: 1200,
         height: 630,
-        alt: "Centralizap - Conecte. Atenda. Cres\u00e7a.",
+        alt: "M1M Saúde",
       },
     ],
     locale: "pt_BR",
@@ -36,7 +36,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Centralizap",
+    title: "M1M Saúde",
     description: "Conecte. Atenda. Cres\u00e7a.",
     images: ["/m1m-connect-og.png"],
   },
