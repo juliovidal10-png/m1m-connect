@@ -1022,7 +1022,7 @@ const [
       if (!response.ok) {
         throw new Error(
           data?.error ||
-            "Não foi possível entrar no M1M Admin.",
+            "Não foi possível entrar no M1M Connect Admin.",
         );
       }
 
@@ -1036,7 +1036,7 @@ const [
       setError(
         loginError instanceof Error
           ? loginError.message
-          : "Não foi possível entrar no M1M Admin.",
+          : "Não foi possível entrar no M1M Connect Admin.",
       );
     } finally {
       setSubmitting(false);
@@ -2613,7 +2613,7 @@ setCreatingCompany(
 
   if (authenticated) {
     return (
-      <main className="h-full overflow-y-auto bg-[#f6f6f7] px-6 py-8 text-[#171717]">
+      <main className="h-full overflow-y-auto bg-[#f6f6f7] px-6 py-8 text-[#073f37]">
         <div className="mx-auto max-w-6xl">
           <header className="flex flex-col gap-5 rounded-3xl border border-black/5 bg-white p-7 shadow-sm sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-4">
@@ -2627,7 +2627,7 @@ setCreatingCompany(
                 </p>
 
                 <h1 className="mt-1 text-2xl font-bold">
-                  M1M Admin
+                  M1M Connect Admin
                 </h1>
 
                 <p className="mt-1 text-sm text-black/45">
@@ -2643,7 +2643,7 @@ setCreatingCompany(
               }
               className="h-10 rounded-xl border border-black/10 bg-white px-4 text-xs font-bold text-black/55 transition hover:border-[#006B4E]/25 hover:text-[#073F37]"
             >
-              Sair do M1M Admin
+              Sair do M1M Connect Admin
             </button>
           </header>
 
@@ -2671,7 +2671,7 @@ setCreatingCompany(
                       true,
                     )
                   }
-                  className="inline-flex h-10 items-center justify-center rounded-xl bg-[#171717] px-4 text-xs font-bold text-white transition hover:bg-black"
+                  className="inline-flex h-10 items-center justify-center rounded-xl bg-[#073f37] px-4 text-xs font-bold text-white transition hover:bg-[#073f37]"
                 >
                   + Nova empresa
                 </button>
@@ -2753,7 +2753,7 @@ setCreatingCompany(
                         Recebido no mês
                       </p>
 
-                      <p className="mt-2 text-3xl font-bold text-[#171717]">
+                      <p className="mt-2 text-3xl font-bold text-[#073f37]">
                         {formatCurrencyFromCents(
                           receivedThisMonthCents,
                         )}
@@ -2785,7 +2785,7 @@ setCreatingCompany(
                         A receber
                       </p>
 
-                      <p className="mt-2 text-3xl font-bold text-[#171717]">
+                      <p className="mt-2 text-3xl font-bold text-[#073f37]">
                         {formatCurrencyFromCents(
                           receivableCents,
                         )}
@@ -3090,7 +3090,7 @@ setCreatingCompany(
                   onClick={
                     closeCompanyDetail
                   }
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-black/10 text-lg text-black/40 transition hover:border-black/20 hover:text-black/70"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-black/10 text-lg text-black/40 transition hover:border-black/20 hover:text-[#073f37]/70"
                   aria-label="Fechar"
                 >
                   ×
@@ -3111,7 +3111,7 @@ setCreatingCompany(
               ) : companyDetail ? (
                 <div className="mt-7 space-y-5">
                   <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                    <div className="rounded-2xl border border-black/5 bg-[#fafafa] p-4">
+                    <div className="rounded-2xl border border-black/5 bg-[#ffffff] p-4">
                       <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-black/30">
                         Status
                       </p>
@@ -3126,7 +3126,7 @@ setCreatingCompany(
                       </span>
                     </div>
 
-                    <div className="rounded-2xl border border-black/5 bg-[#fafafa] p-4">
+                    <div className="rounded-2xl border border-black/5 bg-[#ffffff] p-4">
                       <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-black/30">
                         Onboarding
                       </p>
@@ -3137,7 +3137,7 @@ setCreatingCompany(
                       </p>
                     </div>
 
-                    <div className="rounded-2xl border border-black/5 bg-[#fafafa] p-4">
+                    <div className="rounded-2xl border border-black/5 bg-[#ffffff] p-4">
                       <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-black/30">
                         WhatsApp
                       </p>
@@ -3148,7 +3148,7 @@ setCreatingCompany(
                       </p>
                     </div>
 
-                    <div className="rounded-2xl border border-black/5 bg-[#fafafa] p-4">
+                    <div className="rounded-2xl border border-black/5 bg-[#ffffff] p-4">
                       <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-black/30">
                         IA
                       </p>
@@ -3630,7 +3630,7 @@ setCreatingCompany(
                                 onClick={() =>
                                   void handleRenewSubscription()
                                 }
-                                className="h-10 rounded-xl bg-[#171717] px-4 text-xs font-bold text-white transition hover:bg-black disabled:cursor-not-allowed disabled:opacity-50"
+                                className="h-10 rounded-xl bg-[#073f37] px-4 text-xs font-bold text-white transition hover:bg-[#073f37] disabled:cursor-not-allowed disabled:opacity-50"
                               >
                                 {subscriptionRenewing
                                   ? "Renovando..."
@@ -3907,7 +3907,7 @@ setCreatingCompany(
                             </label>
 
                             <div className="mt-2 flex h-10 overflow-hidden rounded-xl border border-black/10 bg-white">
-                              <span className="flex items-center border-r border-black/5 bg-[#fafafa] px-3 text-sm font-bold text-black/45">
+                              <span className="flex items-center border-r border-black/5 bg-[#ffffff] px-3 text-sm font-bold text-black/45">
                                 R$
                               </span>
 
@@ -4239,7 +4239,7 @@ setCreatingCompany(
                                 "ACTIVATE",
                               )
                             }
-                            className="h-10 rounded-xl bg-[#171717] px-4 text-xs font-bold text-white transition hover:bg-black disabled:cursor-not-allowed disabled:opacity-50"
+                            className="h-10 rounded-xl bg-[#073f37] px-4 text-xs font-bold text-white transition hover:bg-[#073f37] disabled:cursor-not-allowed disabled:opacity-50"
                           >
                             Ativar empresa
                           </button>
@@ -4276,7 +4276,7 @@ setCreatingCompany(
                                   "REDUCE_TRIAL_1_DAY",
                                 )
                               }
-                              className="h-10 rounded-xl border border-black/10 bg-white px-4 text-xs font-bold text-black/60 transition hover:bg-black/[0.03] disabled:cursor-not-allowed disabled:opacity-50"
+                              className="h-10 rounded-xl border border-black/10 bg-white px-4 text-xs font-bold text-black/60 transition hover:bg-[#073f37]/[0.03] disabled:cursor-not-allowed disabled:opacity-50"
                             >
                               -1 dia
                             </button>
@@ -4487,7 +4487,7 @@ setCreatingCompany(
                                       />
                                     </div>
 
-                                    <label className="flex items-center gap-3 rounded-xl border border-black/10 bg-[#fafafa] px-3 py-2.5">
+                                    <label className="flex items-center gap-3 rounded-xl border border-black/10 bg-[#ffffff] px-3 py-2.5">
                                       <input
                                         type="checkbox"
                                         checked={
@@ -4733,7 +4733,7 @@ setCreatingCompany(
                       false,
                     )
                   }
-                  className="flex h-9 w-9 items-center justify-center rounded-xl border border-black/10 text-sm font-bold text-black/40 transition hover:border-black/20 hover:text-black/70"
+                  className="flex h-9 w-9 items-center justify-center rounded-xl border border-black/10 text-sm font-bold text-black/40 transition hover:border-black/20 hover:text-[#073f37]/70"
                   aria-label="Fechar"
                 >
                   ×
@@ -4857,7 +4857,7 @@ setCreatingCompany(
                       false,
                     )
                   }
-                  className="flex h-9 w-9 items-center justify-center rounded-xl border border-black/10 text-sm font-bold text-black/40 transition hover:border-black/20 hover:text-black/70"
+                  className="flex h-9 w-9 items-center justify-center rounded-xl border border-black/10 text-sm font-bold text-black/40 transition hover:border-black/20 hover:text-[#073f37]/70"
                   aria-label="Fechar"
                 >
                   ×
@@ -4971,7 +4971,7 @@ setCreatingCompany(
                   disabled={
                     creatingCompany
                   }
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-black/10 text-lg text-black/40 transition hover:border-black/20 hover:text-black/70 disabled:opacity-50"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-black/10 text-lg text-black/40 transition hover:border-black/20 hover:text-[#073f37]/70 disabled:opacity-50"
                   aria-label="Fechar"
                 >
                   ×
@@ -5339,7 +5339,7 @@ setCreatingCompany(
                     disabled={
                       creatingCompany
                     }
-                    className="h-11 rounded-xl border border-black/10 bg-white px-5 text-sm font-bold text-black/55 transition hover:border-black/20 hover:text-black/75 disabled:opacity-50"
+                    className="h-11 rounded-xl border border-black/10 bg-white px-5 text-sm font-bold text-black/55 transition hover:border-black/20 hover:text-[#073f37]/75 disabled:opacity-50"
                   >
                     Cancelar
                   </button>
@@ -5365,7 +5365,7 @@ setCreatingCompany(
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#f6f6f7] px-6 py-10 text-[#171717]">
+    <main className="flex min-h-screen items-center justify-center bg-[#f6f6f7] px-6 py-10 text-[#073f37]">
       <div className="w-full max-w-md">
         <div className="rounded-3xl border border-black/5 bg-white p-8 shadow-sm sm:p-10">
           <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#006B4E] text-white">
@@ -5377,7 +5377,7 @@ setCreatingCompany(
           </p>
 
           <h1 className="mt-2 text-2xl font-bold">
-            M1M Admin
+            M1M Connect Admin
           </h1>
 
           <p className="mt-2 text-sm leading-6 text-black/50">
@@ -5438,11 +5438,11 @@ setCreatingCompany(
                   submitting ||
                   !adminKey.trim()
                 }
-                className="mt-5 h-12 w-full rounded-xl bg-[#171717] px-5 text-sm font-bold text-white transition hover:bg-black disabled:cursor-not-allowed disabled:opacity-50"
+                className="mt-5 h-12 w-full rounded-xl bg-[#073f37] px-5 text-sm font-bold text-white transition hover:bg-[#073f37] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {submitting
                   ? "Entrando..."
-                  : "Entrar no M1M Admin"}
+                  : "Entrar no M1M Connect Admin"}
               </button>
             </form>
           )}

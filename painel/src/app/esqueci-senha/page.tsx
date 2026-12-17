@@ -73,19 +73,19 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#f5f6f7] px-4 py-8 sm:px-6 lg:px-8">
+    <main className="min-h-screen bg-[#eaf4ef] px-4 py-8 sm:px-6 lg:px-8">
       <div className="mx-auto flex min-h-[calc(100vh-4rem)] max-w-xl items-center justify-center">
         <section className="w-full rounded-[32px] border border-black/[0.06] bg-white p-8 shadow-[0_24px_70px_rgba(15,23,42,0.08)] sm:p-10">
-          <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#087B7B]">
+          <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#006b4e]">
             Recuperação de acesso
           </p>
 
-          <h1 className="mt-3 text-3xl font-black tracking-[-0.03em] text-[#171717]">
+          <h1 className="mt-3 text-3xl font-black tracking-[-0.03em] text-[#073f37]">
             Esqueci minha senha
           </h1>
 
           <p className="mt-3 text-sm leading-6 text-black/50">
-            Informe o e-mail cadastrado na Centralizap.
+            Informe o e-mail cadastrado no M1M Connect.
           </p>
 
           <form
@@ -109,7 +109,7 @@ export default function ForgotPasswordPage() {
                   setMessage(null);
                 }}
                 placeholder="seuemail@empresa.com.br"
-                className="w-full rounded-2xl border border-black/10 bg-[#fafafa] px-4 py-3.5 text-sm text-[#171717] outline-none transition placeholder:text-black/25 focus:border-teal-400 focus:bg-white focus:ring-4 focus:ring-teal-100"
+                className="w-full rounded-2xl border border-black/10 bg-[#ffffff] px-4 py-3.5 text-sm text-[#073f37] outline-none transition placeholder:text-black/25 focus:border-[#006b4e] focus:bg-white focus:ring-4 focus:ring-[#006b4e]/10"
               />
             </label>
 
@@ -120,7 +120,7 @@ export default function ForgotPasswordPage() {
             )}
 
             {message && (
-              <div className="mt-5 rounded-xl border border-teal-100 bg-teal-50 px-4 py-3 text-sm font-medium text-teal-800">
+              <div className="mt-5 rounded-xl border border-[#006b4e] bg-[#006b4e] px-4 py-3 text-sm font-medium text-[#006b4e]">
                 {message}
               </div>
             )}
@@ -128,7 +128,7 @@ export default function ForgotPasswordPage() {
             <button
               type="submit"
               disabled={loading}
-              className="mt-6 w-full rounded-2xl bg-[#171717] px-5 py-3.5 text-sm font-bold text-white transition hover:bg-black disabled:cursor-not-allowed disabled:opacity-50"
+              className="mt-6 w-full rounded-2xl bg-[#073f37] px-5 py-3.5 text-sm font-bold text-white transition hover:bg-[#073f37] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {loading
                 ? "Enviando..."
@@ -137,7 +137,7 @@ export default function ForgotPasswordPage() {
 
             <a
               href="/login"
-              className="mt-4 block text-center text-sm font-semibold text-[#087B7B] transition hover:underline"
+              className="mt-4 block text-center text-sm font-semibold text-[#006b4e] transition hover:underline"
             >
               Voltar para o login
             </a>

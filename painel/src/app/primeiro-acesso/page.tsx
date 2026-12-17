@@ -212,19 +212,19 @@ export default function PrimeiroAcessoPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#f5f6f7] px-4 py-8 sm:px-6 lg:px-8">
+    <main className="min-h-screen bg-[#eaf4ef] px-4 py-8 sm:px-6 lg:px-8">
       <div className="mx-auto flex min-h-[calc(100vh-4rem)] max-w-6xl items-center justify-center">
         <div className="grid w-full overflow-hidden rounded-[32px] border border-black/[0.06] bg-white shadow-[0_24px_70px_rgba(15,23,42,0.08)] lg:grid-cols-[1.05fr_0.95fr]">
-          <section className="hidden min-h-[640px] flex-col justify-between bg-[#171717] p-10 text-white lg:flex xl:p-12">
+          <section className="hidden min-h-[640px] flex-col justify-between bg-[#073f37] p-10 text-white lg:flex xl:p-12">
             <div>
               <img
-                src="/m1m-connect-login-logo.png"
+                src="/m1m-connect-logo-oficial.png"
                 alt="M1M Connect"
                 className="block h-auto w-[320px] max-w-full object-contain object-left sm:w-[345px]"
               />
 
               <div className="mt-20 max-w-md">
-                <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#087B7B]">
+                <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#006b4e]">
                   Primeiro acesso
                 </p>
 
@@ -248,11 +248,11 @@ export default function PrimeiroAcessoPage() {
           <section className="flex min-h-[640px] items-center justify-center px-6 py-10 sm:px-10 lg:px-12 xl:px-16">
             <div className="w-full max-w-md">
               <div>
-                <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#087B7B]">
+                <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#006b4e]">
                   Ativação da conta
                 </p>
 
-                <h2 className="mt-3 text-3xl font-black tracking-[-0.03em] text-[#171717]">
+                <h2 className="mt-3 text-3xl font-black tracking-[-0.03em] text-[#073f37]">
                   {success
                     ? "Senha criada com sucesso"
                     : "Defina sua senha"}
@@ -266,20 +266,20 @@ export default function PrimeiroAcessoPage() {
               </div>
 
               {!tokenChecked ? (
-                <div className="mt-8 rounded-2xl border border-black/10 bg-black/[0.03] px-4 py-4 text-sm text-black/55">
+                <div className="mt-8 rounded-2xl border border-[#c9ddd4] bg-black/[0.03] px-4 py-4 text-sm text-black/55">
                   Verificando link de primeiro acesso...
                 </div>
               ) : success ? (
                 <div className="mt-8">
                   {email && (
-                    <div className="rounded-2xl border border-teal-100 bg-teal-50 px-4 py-3 text-sm text-teal-800">
+                    <div className="rounded-2xl border border-[#006b4e] bg-[#006b4e] px-4 py-3 text-sm text-[#006b4e]">
                       Conta ativada para <strong>{email}</strong>.
                     </div>
                   )}
 
                   <a
                     href="/login"
-                    className="mt-6 flex w-full items-center justify-center rounded-2xl bg-[#171717] px-5 py-3.5 text-sm font-bold text-white transition hover:bg-black"
+                    className="mt-6 flex w-full items-center justify-center rounded-2xl bg-[#073f37] px-5 py-3.5 text-sm font-bold text-white transition hover:bg-[#006b4e]"
                   >
                     Entrar no M1M Connect Saúde
                   </a>
@@ -293,7 +293,7 @@ export default function PrimeiroAcessoPage() {
 
                   <a
                     href="/login"
-                    className="mt-6 flex w-full items-center justify-center rounded-2xl border border-black/10 px-5 py-3.5 text-sm font-bold text-[#171717] transition hover:bg-black/[0.03]"
+                    className="mt-6 flex w-full items-center justify-center rounded-2xl border border-[#c9ddd4] px-5 py-3.5 text-sm font-bold text-[#073f37] transition hover:bg-[#006b4e]/[0.03]"
                   >
                     Voltar para o login
                   </a>
@@ -324,7 +324,7 @@ export default function PrimeiroAcessoPage() {
                           setError(null);
                         }}
                         placeholder="Mínimo de 8 caracteres"
-                        className="w-full rounded-2xl border border-black/10 bg-[#fafafa] px-4 py-3.5 pr-20 text-sm text-[#171717] outline-none transition placeholder:text-black/25 focus:border-teal-400 focus:bg-white focus:ring-4 focus:ring-teal-100"
+                        className="w-full rounded-2xl border border-[#c9ddd4] bg-[#ffffff] px-4 py-3.5 pr-20 text-sm text-[#073f37] outline-none transition placeholder:text-[#81958e] focus:border-[#006b4e] focus:bg-white focus:ring-4 focus:ring-[#006b4e]/10"
                       />
 
                       <button
@@ -335,7 +335,7 @@ export default function PrimeiroAcessoPage() {
                               !current,
                           )
                         }
-                        className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg px-2 py-1 text-xs font-bold text-black/40 transition hover:bg-black/[0.04] hover:text-black/60"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg px-2 py-1 text-xs font-bold text-black/40 transition hover:bg-[#006b4e]/[0.04] hover:text-black/60"
                       >
                         {showPassword
                           ? "Ocultar"
@@ -364,7 +364,7 @@ export default function PrimeiroAcessoPage() {
                         setError(null);
                       }}
                       placeholder="Digite a senha novamente"
-                      className="w-full rounded-2xl border border-black/10 bg-[#fafafa] px-4 py-3.5 text-sm text-[#171717] outline-none transition placeholder:text-black/25 focus:border-teal-400 focus:bg-white focus:ring-4 focus:ring-teal-100"
+                      className="w-full rounded-2xl border border-[#c9ddd4] bg-[#ffffff] px-4 py-3.5 text-sm text-[#073f37] outline-none transition placeholder:text-[#81958e] focus:border-[#006b4e] focus:bg-white focus:ring-4 focus:ring-[#006b4e]/10"
                     />
                   </label>
 
@@ -377,7 +377,7 @@ export default function PrimeiroAcessoPage() {
                   <button
                     type="submit"
                     disabled={isLoading}
-                    className="mt-6 w-full rounded-2xl bg-[#171717] px-5 py-3.5 text-sm font-bold text-white transition hover:bg-black disabled:cursor-not-allowed disabled:opacity-50"
+                    className="mt-6 w-full rounded-2xl bg-[#073f37] px-5 py-3.5 text-sm font-bold text-white transition hover:bg-[#006b4e] disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {isLoading
                       ? "Criando senha..."

@@ -128,43 +128,43 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#f6f8f7] lg:grid lg:grid-cols-[minmax(0,1.12fr)_minmax(26rem,0.88fr)]">
+    <main className="min-h-screen bg-[#eaf4ef] lg:grid lg:grid-cols-[minmax(0,1.12fr)_minmax(26rem,0.88fr)]">
       <section
         aria-label="M1M Connect — gestão inteligente"
-        className="relative hidden min-h-screen overflow-hidden bg-[#003b22] lg:flex lg:items-center lg:justify-center"
+        className="relative hidden min-h-screen overflow-hidden bg-[#073f37] lg:flex lg:items-center lg:justify-center"
       >
         <img
-          src="/m1m-connect-og.png"
+          src="/m1m-connect-logo-oficial.png"
           alt="M1M Connect — tecnologia para conectar empresas, equipes e atendimento."
-          className="absolute inset-0 h-full w-full object-cover object-right"
+          className="relative h-auto w-[72%] max-w-[720px] object-contain"
         />
       </section>
 
       <section className="flex min-h-screen flex-col bg-white px-6 py-8 sm:px-12 lg:px-10 xl:px-16">
-        <div className="mx-auto flex w-full max-w-[430px] flex-1 flex-col justify-center py-8">
+        <div className="mx-auto flex w-full max-w-[480px] flex-1 flex-col justify-center py-8">
           <div className="mb-8 flex justify-center">
             <img
-              src="/m1m-connect-login-logo.png"
+              src="/m1m-connect-logo-oficial.png"
               alt="M1M Connect"
               className="h-auto w-[190px] object-contain sm:w-[220px]"
             />
           </div>
 
-          <div className="mb-8 text-center">
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#078f8c]">
+          <div className="rounded-[28px] border border-[#d6e7df] bg-white p-8 shadow-[0_24px_70px_rgba(7,63,55,0.10)] sm:p-10">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#006b4e]">
               Acesso à plataforma
             </p>
-            <h1 className="mt-3 text-3xl font-bold tracking-tight text-[#173b32]">
+            <h1 className="mt-3 text-3xl font-bold tracking-tight text-[#073f37]">
               Bem-vindo de volta
             </h1>
-            <p className="mt-3 text-sm leading-6 text-[#64746f]">
+            <p className="mt-3 text-sm leading-6 text-[#527069]">
               Entre com o e-mail e a senha cadastrados para acessar sua empresa.
             </p>
           </div>
 
           <form onSubmit={handleSubmit}>
             <label className="block">
-              <span className="mb-2 block text-sm font-semibold text-[#263d37]">
+              <span className="mb-2 block text-sm font-semibold text-[#073f37]">
                 E-mail
               </span>
               <input
@@ -176,12 +176,12 @@ export default function LoginPage() {
                   setError(null);
                 }}
                 placeholder="seu@email.com"
-                className="w-full rounded-xl border border-[#d8e3df] bg-[#fbfcfc] px-4 py-3.5 text-sm text-[#173b32] outline-none transition placeholder:text-[#9aa9a4] focus:border-[#0a9995] focus:bg-white focus:ring-4 focus:ring-[#0a9995]/10"
+                className="w-full rounded-xl border border-[#c9ddd4] bg-white px-4 py-3.5 text-sm text-[#073f37] outline-none transition placeholder:text-[#527069] focus:border-[#008e83] focus:bg-white focus:ring-4 focus:ring-[#008e83]/10"
               />
             </label>
 
             <label className="mt-5 block">
-              <span className="mb-2 block text-sm font-semibold text-[#263d37]">
+              <span className="mb-2 block text-sm font-semibold text-[#073f37]">
                 Senha
               </span>
               <div className="relative">
@@ -194,12 +194,12 @@ export default function LoginPage() {
                     setError(null);
                   }}
                   placeholder="Digite sua senha"
-                  className="w-full rounded-xl border border-[#d8e3df] bg-[#fbfcfc] px-4 py-3.5 pr-20 text-sm text-[#173b32] outline-none transition placeholder:text-[#9aa9a4] focus:border-[#0a9995] focus:bg-white focus:ring-4 focus:ring-[#0a9995]/10"
+                  className="w-full rounded-xl border border-[#c9ddd4] bg-white px-4 py-3.5 pr-20 text-sm text-[#073f37] outline-none transition placeholder:text-[#527069] focus:border-[#008e83] focus:bg-white focus:ring-4 focus:ring-[#008e83]/10"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((current) => !current)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg px-2 py-1 text-xs font-semibold text-[#60736d] transition hover:bg-[#eef5f2] hover:text-[#173b32]"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg px-2 py-1 text-xs font-semibold text-[#527069] transition hover:bg-[#eef5f2] hover:text-[#073f37]"
                 >
                   {showPassword ? "Ocultar" : "Mostrar"}
                 </button>
@@ -209,7 +209,7 @@ export default function LoginPage() {
             <div className="mt-3 flex justify-end">
               <a
                 href="/esqueci-senha"
-                className="text-sm font-semibold text-[#078f8c] transition hover:underline"
+                className="text-sm font-semibold text-[#006b4e] transition hover:underline"
               >
                 Esqueci minha senha
               </a>
@@ -224,13 +224,13 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={isLoading}
-              className="mt-6 w-full rounded-xl bg-gradient-to-r from-[#00a77b] to-[#008e83] px-5 py-3.5 text-sm font-bold text-white shadow-[0_10px_24px_rgba(0,143,119,0.18)] transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
+              className="mt-6 w-full rounded-xl bg-gradient-to-r from-[#006b4e] to-[#073f37] px-5 py-3.5 text-sm font-bold text-white shadow-[0_10px_24px_rgba(0,143,119,0.18)] transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {isLoading ? "Entrando..." : "Entrar no M1M Connect"}
             </button>
           </form>
 
-          <p className="mt-6 text-center text-xs leading-5 text-[#7b8b86]">
+          <p className="mt-6 text-center text-xs leading-5 text-[#527069]">
             Seu acesso é vinculado à empresa cadastrada na plataforma.
           </p>
         </div>
