@@ -99,6 +99,12 @@ enum M1MPaymentReceiptEventType {
   NOTE_ADDED
 }
 
+enum M1MProductProvisioningStatus {
+  PENDING
+  PROVISIONING
+  READY
+  ERROR
+}
 model M1MCompany {
   id                     String                @id @default(cuid())
   name                   String
@@ -133,6 +139,7 @@ model M1MCompany {
   createdAt              DateTime              @default(now())
   updatedAt              DateTime              @updatedAt
 
+  products     M1MCompanyProduct[]
   users        M1MUser[]
   customers    M1MCustomer[]
   reminders    M1MReminder[]
@@ -157,6 +164,39 @@ model M1MCompany {
 
 }
 
+model M1MProduct {
+  id          String   @id @default(cuid())
+  code        String   @unique
+  name        String
+  description String?
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  companies M1MCompanyProduct[]
+
+  @@map("m1m_products")
+}
+
+model M1MCompanyProduct {
+  id                 String                       @id @default(cuid())
+  companyId          String
+  productId          String
+  active             Boolean                      @default(true)
+  provisioningStatus M1MProductProvisioningStatus @default(PENDING)
+  provisionedAt      DateTime?
+  createdAt          DateTime                     @default(now())
+  updatedAt          DateTime                     @updatedAt
+
+  company M1MCompany @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  product M1MProduct @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@unique([companyId, productId])
+  @@index([companyId])
+  @@index([productId])
+  @@index([provisioningStatus])
+  @@map("m1m_company_products")
+}
 model M1MCompanyProfile {
   id                       String   @id @default(cuid())
   companyId                String   @unique

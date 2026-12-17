@@ -1,4 +1,5 @@
 import {
+  M1MProductProvisioningStatus,
   M1MSubscriptionStatus,
   M1MUserRole,
 } from "@/generated/prisma/enums";
@@ -18,6 +19,7 @@ const FIRST_ACCESS_TTL_MINUTES =
 
 export type ProvisionCompanyInput = {
   companyName: string;
+  productCode: string;
   slug?: string;
   segment?: string | null;
   companyEmail?: string | null;
@@ -128,6 +130,18 @@ export const adminCompanyProvisioningService = {
         "Nome da empresa",
       );
 
+    const productCode =
+      requireText(
+        input.productCode,
+        "Produto contratado",
+      ).toUpperCase();
+
+    if (productCode !== "SAUDE") {
+      throw new Error(
+        "Produto contratado não suportado.",
+      );
+    }
+
     const companySlug =
       normalizeSlug(
         input.slug,
@@ -200,6 +214,31 @@ export const adminCompanyProvisioningService = {
     const result =
       await prisma.$transaction(
         async (transaction) => {
+          const product =
+            await transaction.m1MProduct.upsert({
+              where: {
+                code:
+                  productCode,
+              },
+              update: {},
+              create: {
+                code:
+                  productCode,
+                name:
+                  "M1M Saúde",
+                description:
+                  "Solução M1M Saúde",
+                active:
+                  true,
+              },
+            });
+
+          if (!product.active) {
+            throw new Error(
+              "Produto contratado está inativo.",
+            );
+          }
+
           const company =
             await transaction.m1MCompany.create({
               data: {
@@ -273,9 +312,27 @@ export const adminCompanyProvisioningService = {
               },
             });
 
+          const companyProduct =
+            await transaction.m1MCompanyProduct.create({
+              data: {
+                companyId:
+                  company.id,
+                productId:
+                  product.id,
+                active:
+                  true,
+                provisioningStatus:
+                  M1MProductProvisioningStatus.PENDING,
+                provisionedAt:
+                  null,
+              },
+            });
+
           return {
             company,
             admin,
+            product,
+            companyProduct,
           };
         },
       );

@@ -130,12 +130,12 @@ export default function LoginPage() {
   return (
     <main className="min-h-screen bg-[#f6f8f7] lg:grid lg:grid-cols-[minmax(0,1.12fr)_minmax(26rem,0.88fr)]">
       <section
-        aria-label="Centralizap — atendimento inteligente"
+        aria-label="M1M Connect — gestão inteligente"
         className="relative hidden min-h-screen overflow-hidden bg-[#003b22] lg:flex lg:items-center lg:justify-center"
       >
         <img
-          src="/brand/centralizap-login-hero.png"
-          alt="Centralizap. Seu WhatsApp, sua equipe, tudo conectado."
+          src="/m1m-connect-og.png"
+          alt="M1M Connect — tecnologia para conectar empresas, equipes e atendimento."
           className="absolute inset-0 h-full w-full object-cover object-right"
         />
       </section>
@@ -144,8 +144,8 @@ export default function LoginPage() {
         <div className="mx-auto flex w-full max-w-[430px] flex-1 flex-col justify-center py-8">
           <div className="mb-8 flex justify-center">
             <img
-              src="/brand/centralizap-sidebar-logo.png"
-              alt="Centralizap"
+              src="/m1m-connect-login-logo.png"
+              alt="M1M Connect"
               className="h-auto w-[190px] object-contain sm:w-[220px]"
             />
           </div>
@@ -226,7 +226,7 @@ export default function LoginPage() {
               disabled={isLoading}
               className="mt-6 w-full rounded-xl bg-gradient-to-r from-[#00a77b] to-[#008e83] px-5 py-3.5 text-sm font-bold text-white shadow-[0_10px_24px_rgba(0,143,119,0.18)] transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {isLoading ? "Entrando..." : "Entrar na Centralizap"}
+              {isLoading ? "Entrando..." : "Entrar no M1M Connect"}
             </button>
           </form>
 

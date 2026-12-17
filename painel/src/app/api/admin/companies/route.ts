@@ -489,6 +489,8 @@ export async function POST(
       await adminCompanyProvisioningService.provisionCompany({
         companyName:
           body.companyName,
+        productCode:
+          body.productCode,
         slug:
           body.slug,
         segment:

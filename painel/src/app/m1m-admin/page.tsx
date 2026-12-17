@@ -550,6 +550,11 @@ export default function M1MAdminPage() {
   ] = useState("");
 
   const [
+    productCode,
+    setProductCode,
+  ] = useState("SAUDE");
+
+  const [
     segment,
     setSegment,
   ] = useState("");
@@ -2335,6 +2340,7 @@ const [
 
   function resetCreateCompanyForm() {
     setCompanyName("");
+    setProductCode("SAUDE");
     setSegment("");
     setCompanyEmail("");
     setCompanyPhone("");
@@ -2481,6 +2487,7 @@ setCreatingCompany(
               JSON.stringify({
                 companyName:
                   companyName.trim(),
+                productCode,
                 segment:
                   segment.trim() ||
                   undefined,
@@ -2624,7 +2631,7 @@ setCreatingCompany(
                 </h1>
 
                 <p className="mt-1 text-sm text-black/45">
-                  Gestão administrativa da Centralizap.
+                  Gestão administrativa do M1M Connect.
                 </p>
               </div>
             </div>
@@ -2652,7 +2659,7 @@ setCreatingCompany(
                 </h2>
 
                 <p className="mt-2 text-sm text-black/45">
-                  Acompanhe os clientes cadastrados na Centralizap.
+                  Acompanhe as empresas cadastradas no M1M Connect.
                 </p>
               </div>
 
@@ -5010,6 +5017,33 @@ setCreatingCompany(
 
                       <div>
                         <label
+                          htmlFor="company-product"
+                          className="text-xs font-bold text-black/50"
+                        >
+                          Produto contratado *
+                        </label>
+                        <select
+                          id="company-product"
+                          value={
+                            productCode
+                          }
+                          onChange={(
+                            event,
+                          ) =>
+                            setProductCode(
+                              event.target.value,
+                            )
+                          }
+                          className="mt-2 h-11 w-full rounded-xl border border-black/10 bg-white px-3 text-sm outline-none transition focus:border-[#0A9090] focus:ring-4 focus:ring-[#0A9090]/10"
+                        >
+                          <option value="SAUDE">
+                            M1M Saúde
+                          </option>
+                        </select>
+                      </div>
+
+                      <div>
+                        <label
                           htmlFor="company-segment"
                           className="text-xs font-bold text-black/50"
                         >
@@ -5347,7 +5381,7 @@ setCreatingCompany(
           </h1>
 
           <p className="mt-2 text-sm leading-6 text-black/50">
-            Área exclusiva para administração das empresas da Centralizap.
+            Área exclusiva para administração das empresas do M1M Connect.
           </p>
 
           {!configured ? (
