@@ -16,19 +16,19 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://painel.m1mconnect.com.br"),
-  title: "M1M Saúde",
+  title: "Admin M1M Connect",
   description: "Conecte. Atenda. Cres\u00e7a.",
   openGraph: {
-    title: "M1M Saúde",
+    title: "Admin M1M Connect",
     description: "Conecte. Atenda. Cres\u00e7a.",
     url: "https://painel.m1mconnect.com.br",
-    siteName: "M1M Saúde",
+    siteName: "Admin M1M Connect",
     images: [
       {
         url: "/m1m-connect-og.png",
         width: 1200,
         height: 630,
-        alt: "M1M Saúde",
+        alt: "Admin M1M Connect",
       },
     ],
     locale: "pt_BR",
@@ -36,7 +36,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "M1M Saúde",
+    title: "Admin M1M Connect",
     description: "Conecte. Atenda. Cres\u00e7a.",
     images: ["/m1m-connect-og.png"],
   },

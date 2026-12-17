@@ -32,6 +32,7 @@
   ],
   "exclude": [
     "node_modules",
-    "backups"
+    "backups",
+    "backup_dev27_*"
   ]
 }

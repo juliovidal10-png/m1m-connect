@@ -410,11 +410,11 @@ function getStatusClasses(
 ) {
   switch (status) {
     case "TRIAL":
-      return "border-teal-200 bg-teal-50 text-teal-700";
+      return "border-[#006B4E]/25 bg-[#EAF4EF] text-[#073F37]";
     case "ACTIVE":
       return "border-emerald-200 bg-emerald-50 text-emerald-700";
     case "SUSPENDED":
-      return "border-amber-200 bg-amber-50 text-amber-700";
+      return "border-[#006B4E]/25 bg-[#EAF4EF] text-[#073F37]";
     case "EXPIRED":
       return "border-red-200 bg-red-50 text-red-700";
   }
@@ -2601,7 +2601,7 @@ setCreatingCompany(
     return (
       <main className="flex min-h-screen items-center justify-center bg-[#f6f6f7] px-6">
         <div className="text-center">
-          <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-black/10 border-t-[#0A9090]" />
+          <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-black/10 border-t-[#006B4E]" />
 
           <p className="mt-4 text-sm text-black/45">
             Verificando acesso administrativo...
@@ -2617,12 +2617,12 @@ setCreatingCompany(
         <div className="mx-auto max-w-6xl">
           <header className="flex flex-col gap-5 rounded-3xl border border-black/5 bg-white p-7 shadow-sm sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-4">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#0A9090] text-white">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#006B4E] text-white">
                 <ShieldIcon />
               </div>
 
               <div>
-                <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#0A9090]">
+                <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#006B4E]">
                   Área interna
                 </p>
 
@@ -2641,7 +2641,7 @@ setCreatingCompany(
               onClick={() =>
                 void handleLogout()
               }
-              className="h-10 rounded-xl border border-black/10 bg-white px-4 text-xs font-bold text-black/55 transition hover:border-[#0A9090]/25 hover:text-[#087B7B]"
+              className="h-10 rounded-xl border border-black/10 bg-white px-4 text-xs font-bold text-black/55 transition hover:border-[#006B4E]/25 hover:text-[#073F37]"
             >
               Sair do M1M Admin
             </button>
@@ -2684,7 +2684,7 @@ setCreatingCompany(
                   disabled={
                     companiesLoading
                   }
-                  className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-black/10 bg-white px-4 text-xs font-bold text-black/55 transition hover:border-[#0A9090]/25 hover:text-[#087B7B] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-black/10 bg-white px-4 text-xs font-bold text-black/55 transition hover:border-[#006B4E]/25 hover:text-[#073F37] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <RefreshIcon />
                   <span>
@@ -2695,7 +2695,7 @@ setCreatingCompany(
             </div>
 
             <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <div className="rounded-2xl border border-black/5 bg-white p-5 shadow-sm">
+              <div className="rounded-2xl border border-[#006B4E]/15 bg-white p-5 shadow-sm transition-colors duration-200 hover:border-[#006B4E]/45">
                 <p className="text-xs font-bold uppercase tracking-[0.14em] text-black/35">
                   Empresas
                 </p>
@@ -2704,8 +2704,8 @@ setCreatingCompany(
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-teal-100 bg-white p-5 shadow-sm">
-                <p className="text-xs font-bold uppercase tracking-[0.14em] text-teal-500">
+              <div className="rounded-2xl border border-[#006B4E]/20 bg-[#EAF4EF]/40 p-5 shadow-sm transition-colors duration-200 hover:border-[#006B4E]/55">
+                <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#006B4E]">
                   Em teste
                 </p>
                 <p className="mt-2 text-3xl font-bold">
@@ -2713,8 +2713,8 @@ setCreatingCompany(
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-emerald-100 bg-white p-5 shadow-sm">
-                <p className="text-xs font-bold uppercase tracking-[0.14em] text-emerald-600">
+              <div className="rounded-2xl border border-[#006B4E]/25 bg-[#EAF4EF] p-5 shadow-sm transition-colors duration-200 hover:border-[#006B4E]/65">
+                <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#073F37]">
                   Ativas
                 </p>
                 <p className="mt-2 text-3xl font-bold">
@@ -2722,7 +2722,7 @@ setCreatingCompany(
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-red-100 bg-white p-5 shadow-sm">
+              <div className="rounded-2xl border border-red-100 bg-white p-5 shadow-sm transition-colors duration-200 hover:border-red-300">
                 <p className="text-xs font-bold uppercase tracking-[0.14em] text-red-500">
                   Atenção
                 </p>
@@ -2745,11 +2745,11 @@ setCreatingCompany(
                       true,
                     )
                   }
-                  className="m1m-no-global-hover m1m-finance-received-hover rounded-2xl border border-emerald-100 bg-white p-5 text-left shadow-sm"
+                  className="m1m-no-global-hover m1m-finance-received-hover rounded-2xl border border-[#006B4E]/25 bg-[#EAF4EF]/55 p-5 text-left shadow-sm"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <p className="text-xs font-bold uppercase tracking-[0.14em] text-emerald-600">
+                      <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#073F37]">
                         Recebido no mês
                       </p>
 
@@ -2777,11 +2777,11 @@ setCreatingCompany(
                       true,
                     )
                   }
-                  className="m1m-no-global-hover m1m-finance-receivable-hover rounded-2xl border border-amber-100 bg-white p-5 text-left shadow-sm"
+                  className="m1m-no-global-hover m1m-finance-receivable-hover rounded-2xl border border-[#006B4E]/20 bg-white p-5 text-left shadow-sm"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <p className="text-xs font-bold uppercase tracking-[0.14em] text-amber-600">
+                      <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#006B4E]">
                         A receber
                       </p>
 
@@ -2796,7 +2796,7 @@ setCreatingCompany(
                       </p>
                     </div>
 
-                    <span className="mt-1 text-xs font-bold text-amber-600">
+                    <span className="mt-1 text-xs font-bold text-[#006B4E]">
                       Ver detalhes
                     </span>
                   </div>
@@ -2806,7 +2806,7 @@ setCreatingCompany(
 
             <div className="mt-5 overflow-hidden rounded-3xl border border-black/5 bg-white shadow-sm">
               <div className="flex items-center gap-3 border-b border-black/5 px-6 py-5">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EEF9F9] text-[#0A9090]">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EAF4EF] text-[#006B4E]">
                   <BuildingIcon />
                 </div>
 
@@ -2822,7 +2822,7 @@ setCreatingCompany(
 
               {companiesLoading ? (
                 <div className="px-6 py-12 text-center">
-                  <div className="mx-auto h-7 w-7 animate-spin rounded-full border-2 border-black/10 border-t-[#0A9090]" />
+                  <div className="mx-auto h-7 w-7 animate-spin rounded-full border-2 border-black/10 border-t-[#006B4E]" />
                   <p className="mt-3 text-sm text-black/40">
                     Carregando empresas...
                   </p>
@@ -2888,7 +2888,7 @@ setCreatingCompany(
                                 </span>
 
                                 {accessWarning && (
-                                  <span className="rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-bold text-amber-700">
+                                  <span className="rounded-full border border-[#006B4E]/25 bg-[#EAF4EF] px-2.5 py-1 text-[11px] font-bold text-[#073F37]">
                                     {
                                       accessWarning
                                     }
@@ -3001,7 +3001,7 @@ setCreatingCompany(
                               <span
                                 className={`rounded-full border px-2 py-1 text-[10px] font-bold ${
                                   company.aiEnabled
-                                    ? "border-teal-200 bg-teal-50 text-teal-700"
+                                    ? "border-[#006B4E]/25 bg-[#EAF4EF] text-[#073F37]"
                                     : "border-black/10 bg-black/[0.02] text-black/40"
                                 }`}
                               >
@@ -3025,7 +3025,7 @@ setCreatingCompany(
                                   regeneratingInviteCompanyId ===
                                   company.id
                                 }
-                                className="h-10 rounded-xl border border-[#0A9090]/20 bg-[#0A9090]/5 px-4 text-xs font-bold text-[#087B7B] transition hover:border-[#0A9090]/35 hover:bg-[#0A9090]/10 disabled:cursor-not-allowed disabled:opacity-50"
+                                className="h-10 rounded-xl border border-[#006B4E]/20 bg-[#006B4E]/5 px-4 text-xs font-bold text-[#073F37] transition hover:border-[#006B4E]/35 hover:bg-[#006B4E]/10 disabled:cursor-not-allowed disabled:opacity-50"
                               >
                                 {regeneratingInviteCompanyId ===
                                 company.id
@@ -3040,7 +3040,7 @@ setCreatingCompany(
                                 window.location.href =
                                   `/m1m-admin/companies/${company.id}/manage`;
                               }}
-                              className="h-10 rounded-xl bg-[#0A9090] px-4 text-xs font-bold text-white transition hover:bg-[#087B7B]"
+                              className="h-10 rounded-xl bg-[#006B4E] px-4 text-xs font-bold text-white transition hover:bg-[#073F37]"
                             >
                               Gerenciar
                             </button>
@@ -3051,7 +3051,7 @@ setCreatingCompany(
                                   company.id,
                                 )
                               }
-                              className="h-10 rounded-xl border border-black/10 bg-white px-4 text-xs font-bold text-black/55 transition hover:border-[#0A9090]/25 hover:text-[#087B7B]"
+                              className="h-10 rounded-xl border border-black/10 bg-white px-4 text-xs font-bold text-black/55 transition hover:border-[#006B4E]/25 hover:text-[#073F37]"
                             >
                               Abrir
                             </button>
@@ -3071,7 +3071,7 @@ setCreatingCompany(
             <div className="max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-3xl border border-black/5 bg-white p-6 shadow-xl sm:p-8">
               <div className="flex items-start justify-between gap-5">
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#0A9090]">
+                  <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#006B4E]">
                     Gestão da empresa
                   </p>
 
@@ -3099,7 +3099,7 @@ setCreatingCompany(
 
               {companyDetailLoading ? (
                 <div className="py-14 text-center">
-                  <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-black/10 border-t-[#0A9090]" />
+                  <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-black/10 border-t-[#006B4E]" />
                   <p className="mt-4 text-sm text-black/40">
                     Carregando detalhes...
                   </p>
@@ -3179,7 +3179,7 @@ setCreatingCompany(
                             onClick={
                               startCompanyEdit
                             }
-                            className="h-9 rounded-xl border border-black/10 bg-white px-3 text-xs font-bold text-black/55 transition hover:border-[#0A9090]/25 hover:text-[#087B7B]"
+                            className="h-9 rounded-xl border border-black/10 bg-white px-3 text-xs font-bold text-black/55 transition hover:border-[#006B4E]/25 hover:text-[#073F37]"
                           >
                             Editar dados
                           </button>
@@ -3209,7 +3209,7 @@ setCreatingCompany(
                                     event.target.value,
                                   )
                                 }
-                                className="mt-2 h-10 w-full rounded-xl border border-black/10 bg-white px-3 text-sm outline-none transition focus:border-[#0A9090] focus:ring-4 focus:ring-[#0A9090]/10"
+                                className="mt-2 h-10 w-full rounded-xl border border-black/10 bg-white px-3 text-sm outline-none transition focus:border-[#006B4E] focus:ring-4 focus:ring-[#006B4E]/10"
                               />
                             </div>
 
@@ -3228,7 +3228,7 @@ setCreatingCompany(
                                     event.target.value,
                                   )
                                 }
-                                className="mt-2 h-10 w-full rounded-xl border border-black/10 bg-white px-3 text-sm outline-none transition focus:border-[#0A9090] focus:ring-4 focus:ring-[#0A9090]/10"
+                                className="mt-2 h-10 w-full rounded-xl border border-black/10 bg-white px-3 text-sm outline-none transition focus:border-[#006B4E] focus:ring-4 focus:ring-[#006B4E]/10"
                               />
                             </div>
 
@@ -3248,7 +3248,7 @@ setCreatingCompany(
                                     event.target.value,
                                   )
                                 }
-                                className="mt-2 h-10 w-full rounded-xl border border-black/10 bg-white px-3 text-sm outline-none transition focus:border-[#0A9090] focus:ring-4 focus:ring-[#0A9090]/10"
+                                className="mt-2 h-10 w-full rounded-xl border border-black/10 bg-white px-3 text-sm outline-none transition focus:border-[#006B4E] focus:ring-4 focus:ring-[#006B4E]/10"
                               />
                             </div>
 
@@ -3267,7 +3267,7 @@ setCreatingCompany(
                                     formatBrazilianPhoneInput(event.target.value),
                                   )
                                 }
-                                className="mt-2 h-10 w-full rounded-xl border border-black/10 bg-white px-3 text-sm outline-none transition focus:border-[#0A9090] focus:ring-4 focus:ring-[#0A9090]/10"
+                                className="mt-2 h-10 w-full rounded-xl border border-black/10 bg-white px-3 text-sm outline-none transition focus:border-[#006B4E] focus:ring-4 focus:ring-[#006B4E]/10"
                               />
                             </div>
 
@@ -3287,7 +3287,7 @@ setCreatingCompany(
                                       event.target.value,
                                     )
                                   }
-                                  className="mt-2 h-10 w-full rounded-xl border border-black/10 bg-white px-3 text-sm outline-none transition focus:border-[#0A9090] focus:ring-4 focus:ring-[#0A9090]/10"
+                                  className="mt-2 h-10 w-full rounded-xl border border-black/10 bg-white px-3 text-sm outline-none transition focus:border-[#006B4E] focus:ring-4 focus:ring-[#006B4E]/10"
                                 />
                               </div>
 
@@ -3306,7 +3306,7 @@ setCreatingCompany(
                                       event.target.value,
                                     )
                                   }
-                                  className="mt-2 h-10 w-full rounded-xl border border-black/10 bg-white px-2 text-sm outline-none transition focus:border-[#0A9090] focus:ring-4 focus:ring-[#0A9090]/10"
+                                  className="mt-2 h-10 w-full rounded-xl border border-black/10 bg-white px-2 text-sm outline-none transition focus:border-[#006B4E] focus:ring-4 focus:ring-[#006B4E]/10"
                                 >
                                   <option value="">
                                     —
@@ -3394,7 +3394,7 @@ setCreatingCompany(
                               disabled={
                                 companySaving
                               }
-                              className="h-9 rounded-xl bg-[#0A9090] px-4 text-xs font-bold text-white transition hover:bg-[#087B7B] disabled:cursor-not-allowed disabled:opacity-50"
+                              className="h-9 rounded-xl bg-[#006B4E] px-4 text-xs font-bold text-white transition hover:bg-[#073F37] disabled:cursor-not-allowed disabled:opacity-50"
                             >
                               {companySaving
                                 ? "Salvando..."
@@ -3510,7 +3510,7 @@ setCreatingCompany(
                           ) : companyDetail.company.subscriptionStatus ===
                             "SUSPENDED" ? (
                             <>
-                              <dd className="mt-1 text-sm font-bold text-amber-700">
+                              <dd className="mt-1 text-sm font-bold text-[#073F37]">
                                 Acesso suspenso
                               </dd>
                               <dd className="mt-1 text-xs text-black/40">
@@ -3646,7 +3646,7 @@ setCreatingCompany(
                             disabled={
                               subscriptionRenewing
                             }
-                            className="h-10 rounded-xl border border-black/10 bg-white px-4 text-xs font-bold text-black/55 transition hover:border-[#0A9090]/25 hover:text-[#087B7B] disabled:cursor-not-allowed disabled:opacity-50"
+                            className="h-10 rounded-xl border border-black/10 bg-white px-4 text-xs font-bold text-black/55 transition hover:border-[#006B4E]/25 hover:text-[#073F37] disabled:cursor-not-allowed disabled:opacity-50"
                           >
                             {companyDetail.company.planName
                               ? "Editar assinatura"
@@ -3698,7 +3698,7 @@ setCreatingCompany(
                                 )
                               }
                               placeholder="Ex.: Essencial"
-                              className="mt-2 h-11 w-full rounded-xl border border-black/10 bg-white px-3 text-sm outline-none transition focus:border-[#0A9090] focus:ring-4 focus:ring-[#0A9090]/10"
+                              className="mt-2 h-11 w-full rounded-xl border border-black/10 bg-white px-3 text-sm outline-none transition focus:border-[#006B4E] focus:ring-4 focus:ring-[#006B4E]/10"
                             />
                           </div>
 
@@ -3723,7 +3723,7 @@ setCreatingCompany(
                               placeholder="R$ 0,00"
                               inputMode="numeric"
                               autoComplete="off"
-                              className="mt-2 h-11 w-full rounded-xl border border-black/10 bg-white px-3 text-sm font-medium outline-none transition focus:border-[#0A9090] focus:ring-4 focus:ring-[#0A9090]/10"
+                              className="mt-2 h-11 w-full rounded-xl border border-black/10 bg-white px-3 text-sm font-medium outline-none transition focus:border-[#006B4E] focus:ring-4 focus:ring-[#006B4E]/10"
                             />
                           </div>
 
@@ -3746,7 +3746,7 @@ setCreatingCompany(
                                     | "ANNUAL",
                                 )
                               }
-                              className="mt-2 h-11 w-full rounded-xl border border-black/10 bg-white px-3 text-sm outline-none transition focus:border-[#0A9090] focus:ring-4 focus:ring-[#0A9090]/10"
+                              className="mt-2 h-11 w-full rounded-xl border border-black/10 bg-white px-3 text-sm outline-none transition focus:border-[#006B4E] focus:ring-4 focus:ring-[#006B4E]/10"
                             >
                               <option value="MONTHLY">
                                 Mensal
@@ -3779,7 +3779,7 @@ setCreatingCompany(
                                   event.target.value,
                                 )
                               }
-                              className="mt-2 h-11 w-full rounded-xl border border-black/10 bg-white px-3 text-sm outline-none transition focus:border-[#0A9090] focus:ring-4 focus:ring-[#0A9090]/10"
+                              className="mt-2 h-11 w-full rounded-xl border border-black/10 bg-white px-3 text-sm outline-none transition focus:border-[#006B4E] focus:ring-4 focus:ring-[#006B4E]/10"
                             />
 
                             <p className="mt-1.5 text-[11px] leading-4 text-black/35">
@@ -3820,7 +3820,7 @@ setCreatingCompany(
                             disabled={
                               subscriptionSaving
                             }
-                            className="h-10 rounded-xl bg-[#0A9090] px-5 text-xs font-bold text-white transition hover:bg-[#087B7B] disabled:cursor-not-allowed disabled:opacity-50"
+                            className="h-10 rounded-xl bg-[#006B4E] px-5 text-xs font-bold text-white transition hover:bg-[#073F37] disabled:cursor-not-allowed disabled:opacity-50"
                           >
                             {subscriptionSaving
                               ? "Salvando..."
@@ -4308,7 +4308,7 @@ setCreatingCompany(
                               "EXTEND_TRIAL_7_DAYS",
                             )
                           }
-                          className="h-10 rounded-xl border border-teal-200 bg-white px-4 text-xs font-bold text-teal-600 transition hover:bg-teal-50 disabled:cursor-not-allowed disabled:opacity-50"
+                          className="h-10 rounded-xl border border-[#006B4E]/25 bg-white px-4 text-xs font-bold text-[#006B4E] transition hover:bg-[#EAF4EF] disabled:cursor-not-allowed disabled:opacity-50"
                         >
                           +7 dias de teste
                         </button>
@@ -4406,7 +4406,7 @@ setCreatingCompany(
                                             event.target.value,
                                           )
                                         }
-                                        className="mt-2 h-10 w-full rounded-xl border border-black/10 bg-white px-3 text-sm outline-none transition focus:border-[#0A9090] focus:ring-4 focus:ring-[#0A9090]/10"
+                                        className="mt-2 h-10 w-full rounded-xl border border-black/10 bg-white px-3 text-sm outline-none transition focus:border-[#006B4E] focus:ring-4 focus:ring-[#006B4E]/10"
                                       />
                                     </div>
 
@@ -4425,7 +4425,7 @@ setCreatingCompany(
                                             event.target.value,
                                           )
                                         }
-                                        className="mt-2 h-10 w-full rounded-xl border border-black/10 bg-white px-3 text-sm outline-none transition focus:border-[#0A9090] focus:ring-4 focus:ring-[#0A9090]/10"
+                                        className="mt-2 h-10 w-full rounded-xl border border-black/10 bg-white px-3 text-sm outline-none transition focus:border-[#006B4E] focus:ring-4 focus:ring-[#006B4E]/10"
                                       />
                                     </div>
 
@@ -4445,7 +4445,7 @@ setCreatingCompany(
                                             event.target.value,
                                           )
                                         }
-                                        className="mt-2 h-10 w-full rounded-xl border border-black/10 bg-white px-3 text-sm outline-none transition focus:border-[#0A9090] focus:ring-4 focus:ring-[#0A9090]/10"
+                                        className="mt-2 h-10 w-full rounded-xl border border-black/10 bg-white px-3 text-sm outline-none transition focus:border-[#006B4E] focus:ring-4 focus:ring-[#006B4E]/10"
                                       />
                                     </div>
 
@@ -4464,7 +4464,7 @@ setCreatingCompany(
                                             formatBrazilianPhoneInput(event.target.value),
                                           )
                                         }
-                                        className="mt-2 h-10 w-full rounded-xl border border-black/10 bg-white px-3 text-sm outline-none transition focus:border-[#0A9090] focus:ring-4 focus:ring-[#0A9090]/10"
+                                        className="mt-2 h-10 w-full rounded-xl border border-black/10 bg-white px-3 text-sm outline-none transition focus:border-[#006B4E] focus:ring-4 focus:ring-[#006B4E]/10"
                                       />
                                     </div>
 
@@ -4483,7 +4483,7 @@ setCreatingCompany(
                                             event.target.value,
                                           )
                                         }
-                                        className="mt-2 h-10 w-full rounded-xl border border-black/10 bg-white px-3 text-sm outline-none transition focus:border-[#0A9090] focus:ring-4 focus:ring-[#0A9090]/10"
+                                        className="mt-2 h-10 w-full rounded-xl border border-black/10 bg-white px-3 text-sm outline-none transition focus:border-[#006B4E] focus:ring-4 focus:ring-[#006B4E]/10"
                                       />
                                     </div>
 
@@ -4540,7 +4540,7 @@ setCreatingCompany(
                                       disabled={
                                         adminUserSaving
                                       }
-                                      className="h-9 rounded-xl bg-[#0A9090] px-4 text-xs font-bold text-white transition hover:bg-[#087B7B] disabled:cursor-not-allowed disabled:opacity-50"
+                                      className="h-9 rounded-xl bg-[#006B4E] px-4 text-xs font-bold text-white transition hover:bg-[#073F37] disabled:cursor-not-allowed disabled:opacity-50"
                                     >
                                       {adminUserSaving
                                         ? "Salvando..."
@@ -4588,7 +4588,7 @@ setCreatingCompany(
                                           user,
                                         )
                                       }
-                                      className="h-9 rounded-xl border border-black/10 bg-white px-3 text-xs font-bold text-black/55 transition hover:border-[#0A9090]/25 hover:text-[#087B7B]"
+                                      className="h-9 rounded-xl border border-black/10 bg-white px-3 text-xs font-bold text-black/55 transition hover:border-[#006B4E]/25 hover:text-[#073F37]"
                                     >
                                       Editar
                                     </button>
@@ -4787,7 +4787,7 @@ setCreatingCompany(
                               item.kind ===
                               "PAYMENT"
                                 ? "text-emerald-700"
-                                : "text-amber-700"
+                                : "text-[#073F37]"
                             }`}
                           >
                             {item.kind ===
@@ -4832,7 +4832,7 @@ setCreatingCompany(
             <div className="w-full max-w-3xl overflow-hidden rounded-3xl border border-black/5 bg-white shadow-2xl">
               <div className="flex items-start justify-between gap-4 border-b border-black/5 px-6 py-5">
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-[0.16em] text-amber-600">
+                  <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#006B4E]">
                     Contas a receber
                   </p>
 
@@ -4904,7 +4904,7 @@ setCreatingCompany(
                             Valor pendente
                           </p>
 
-                          <p className="mt-1 text-sm font-bold text-amber-700">
+                          <p className="mt-1 text-sm font-bold text-[#073F37]">
                             {formatCurrencyFromCents(
                               item.amountCents,
                             )}
@@ -4950,7 +4950,7 @@ setCreatingCompany(
             <div className="max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-3xl border border-black/5 bg-white p-6 shadow-xl sm:p-8">
               <div className="flex items-start justify-between gap-5">
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#0A9090]">
+                  <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#006B4E]">
                     Cadastro administrativo
                   </p>
 
@@ -5011,7 +5011,7 @@ setCreatingCompany(
                             )
                           }
                           placeholder="Ex.: Casa do Criador"
-                          className="mt-2 h-11 w-full rounded-xl border border-black/10 bg-white px-3 text-sm outline-none transition focus:border-[#0A9090] focus:ring-4 focus:ring-[#0A9090]/10"
+                          className="mt-2 h-11 w-full rounded-xl border border-black/10 bg-white px-3 text-sm outline-none transition focus:border-[#006B4E] focus:ring-4 focus:ring-[#006B4E]/10"
                         />
                       </div>
 
@@ -5034,7 +5034,7 @@ setCreatingCompany(
                               event.target.value,
                             )
                           }
-                          className="mt-2 h-11 w-full rounded-xl border border-black/10 bg-white px-3 text-sm outline-none transition focus:border-[#0A9090] focus:ring-4 focus:ring-[#0A9090]/10"
+                          className="mt-2 h-11 w-full rounded-xl border border-black/10 bg-white px-3 text-sm outline-none transition focus:border-[#006B4E] focus:ring-4 focus:ring-[#006B4E]/10"
                         >
                           <option value="SAUDE">
                             M1M Saúde
@@ -5062,7 +5062,7 @@ setCreatingCompany(
                             )
                           }
                           placeholder="Ex.: Agropecuária"
-                          className="mt-2 h-11 w-full rounded-xl border border-black/10 bg-white px-3 text-sm outline-none transition focus:border-[#0A9090] focus:ring-4 focus:ring-[#0A9090]/10"
+                          className="mt-2 h-11 w-full rounded-xl border border-black/10 bg-white px-3 text-sm outline-none transition focus:border-[#006B4E] focus:ring-4 focus:ring-[#006B4E]/10"
                         />
                       </div>
 
@@ -5087,7 +5087,7 @@ setCreatingCompany(
                             )
                           }
                           placeholder="contato@empresa.com.br"
-                          className="mt-2 h-11 w-full rounded-xl border border-black/10 bg-white px-3 text-sm outline-none transition focus:border-[#0A9090] focus:ring-4 focus:ring-[#0A9090]/10"
+                          className="mt-2 h-11 w-full rounded-xl border border-black/10 bg-white px-3 text-sm outline-none transition focus:border-[#006B4E] focus:ring-4 focus:ring-[#006B4E]/10"
                         />
                       </div>
 
@@ -5111,7 +5111,7 @@ setCreatingCompany(
                             )
                           }
                           placeholder="(65) 99999-9999"
-                          className="mt-2 h-11 w-full rounded-xl border border-black/10 bg-white px-3 text-sm outline-none transition focus:border-[#0A9090] focus:ring-4 focus:ring-[#0A9090]/10"
+                          className="mt-2 h-11 w-full rounded-xl border border-black/10 bg-white px-3 text-sm outline-none transition focus:border-[#006B4E] focus:ring-4 focus:ring-[#006B4E]/10"
                         />
                       </div>
 
@@ -5136,7 +5136,7 @@ setCreatingCompany(
                               )
                             }
                             placeholder="Ex.: Cáceres"
-                            className="mt-2 h-11 w-full rounded-xl border border-black/10 bg-white px-3 text-sm outline-none transition focus:border-[#0A9090] focus:ring-4 focus:ring-[#0A9090]/10"
+                            className="mt-2 h-11 w-full rounded-xl border border-black/10 bg-white px-3 text-sm outline-none transition focus:border-[#006B4E] focus:ring-4 focus:ring-[#006B4E]/10"
                           />
                         </div>
 
@@ -5159,7 +5159,7 @@ setCreatingCompany(
                                 event.target.value,
                               )
                             }
-                            className="mt-2 h-11 w-full rounded-xl border border-black/10 bg-white px-3 text-sm outline-none transition focus:border-[#0A9090] focus:ring-4 focus:ring-[#0A9090]/10"
+                            className="mt-2 h-11 w-full rounded-xl border border-black/10 bg-white px-3 text-sm outline-none transition focus:border-[#006B4E] focus:ring-4 focus:ring-[#006B4E]/10"
                           >
                             <option value="">
                               —
@@ -5242,7 +5242,7 @@ setCreatingCompany(
                             )
                           }
                           placeholder="Nome do responsável"
-                          className="mt-2 h-11 w-full rounded-xl border border-black/10 bg-white px-3 text-sm outline-none transition focus:border-[#0A9090] focus:ring-4 focus:ring-[#0A9090]/10"
+                          className="mt-2 h-11 w-full rounded-xl border border-black/10 bg-white px-3 text-sm outline-none transition focus:border-[#006B4E] focus:ring-4 focus:ring-[#006B4E]/10"
                         />
                       </div>
 
@@ -5266,7 +5266,7 @@ setCreatingCompany(
                             )
                           }
                           placeholder="Ex.: João"
-                          className="mt-2 h-11 w-full rounded-xl border border-black/10 bg-white px-3 text-sm outline-none transition focus:border-[#0A9090] focus:ring-4 focus:ring-[#0A9090]/10"
+                          className="mt-2 h-11 w-full rounded-xl border border-black/10 bg-white px-3 text-sm outline-none transition focus:border-[#006B4E] focus:ring-4 focus:ring-[#006B4E]/10"
                         />
                       </div>
 
@@ -5291,7 +5291,7 @@ setCreatingCompany(
                             )
                           }
                           placeholder="gestor@empresa.com.br"
-                          className="mt-2 h-11 w-full rounded-xl border border-black/10 bg-white px-3 text-sm outline-none transition focus:border-[#0A9090] focus:ring-4 focus:ring-[#0A9090]/10"
+                          className="mt-2 h-11 w-full rounded-xl border border-black/10 bg-white px-3 text-sm outline-none transition focus:border-[#006B4E] focus:ring-4 focus:ring-[#006B4E]/10"
                         />
                       </div>
 
@@ -5315,7 +5315,7 @@ setCreatingCompany(
                             )
                           }
                           placeholder="(65) 99999-9999"
-                          className="mt-2 h-11 w-full rounded-xl border border-black/10 bg-white px-3 text-sm outline-none transition focus:border-[#0A9090] focus:ring-4 focus:ring-[#0A9090]/10"
+                          className="mt-2 h-11 w-full rounded-xl border border-black/10 bg-white px-3 text-sm outline-none transition focus:border-[#006B4E] focus:ring-4 focus:ring-[#006B4E]/10"
                         />
                       </div>
                     </div>
@@ -5349,7 +5349,7 @@ setCreatingCompany(
                     disabled={
                       creatingCompany
                     }
-                    className="h-11 rounded-xl bg-[#0A9090] px-6 text-sm font-bold text-white transition hover:bg-[#087B7B] disabled:cursor-not-allowed disabled:opacity-50"
+                    className="h-11 rounded-xl bg-[#006B4E] px-6 text-sm font-bold text-white transition hover:bg-[#073F37] disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {creatingCompany
                       ? "Criando empresa..."
@@ -5368,11 +5368,11 @@ setCreatingCompany(
     <main className="flex min-h-screen items-center justify-center bg-[#f6f6f7] px-6 py-10 text-[#171717]">
       <div className="w-full max-w-md">
         <div className="rounded-3xl border border-black/5 bg-white p-8 shadow-sm sm:p-10">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#0A9090] text-white">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#006B4E] text-white">
             <ShieldIcon />
           </div>
 
-          <p className="mt-7 text-xs font-bold uppercase tracking-[0.16em] text-[#0A9090]">
+          <p className="mt-7 text-xs font-bold uppercase tracking-[0.16em] text-[#006B4E]">
             Marketing1Minuto
           </p>
 
@@ -5402,7 +5402,7 @@ setCreatingCompany(
                 Chave administrativa
               </label>
 
-              <div className="mt-2 flex h-12 items-center gap-3 rounded-xl border border-black/10 bg-white px-4 transition focus-within:border-[#0A9090] focus-within:ring-4 focus-within:ring-[#0A9090]/10">
+              <div className="mt-2 flex h-12 items-center gap-3 rounded-xl border border-black/10 bg-white px-4 transition focus-within:border-[#006B4E] focus-within:ring-4 focus-within:ring-[#006B4E]/10">
                 <span className="text-black/35">
                   <KeyIcon />
                 </span>
