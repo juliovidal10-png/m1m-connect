@@ -42,8 +42,12 @@ export async function proxy(
   } = request.nextUrl;
 
   const host =
-    request.headers
-      .get("host")
+    (
+      request.headers.get("x-forwarded-host") ??
+      request.headers.get("host")
+    )
+      ?.split(",")[0]
+      ?.trim()
       ?.split(":")[0]
       ?.toLowerCase();
 
