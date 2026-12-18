@@ -41,6 +41,29 @@ export async function proxy(
     pathname,
   } = request.nextUrl;
 
+  const host =
+    request.headers
+      .get("host")
+      ?.split(":")[0]
+      ?.toLowerCase();
+
+  if (
+    host ===
+      "connect.marketing1minuto.com" &&
+    pathname ===
+      "/m1m-admin"
+  ) {
+    const centralizapAdminUrl =
+      request.nextUrl.clone();
+
+    centralizapAdminUrl.pathname =
+      "/centralizap-admin";
+
+    return NextResponse.rewrite(
+      centralizapAdminUrl,
+    );
+  }
+
   if (
     PUBLIC_PATHS.has(
       pathname,
