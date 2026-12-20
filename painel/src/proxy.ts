@@ -42,30 +42,56 @@ export async function proxy(
   } = request.nextUrl;
 
   const host =
-    (
-      request.headers.get("x-forwarded-host") ??
-      request.headers.get("host")
-    )
-      ?.split(",")[0]
-      ?.trim()
-      ?.split(":")[0]
-      ?.toLowerCase();
+    request.headers.get("host")?.trim().replace(/:443$/, "").toLowerCase() ?? "";
 
-  if (
-    host ===
-      "connect.marketing1minuto.com" &&
-    pathname ===
-      "/m1m-admin"
-  ) {
-    const centralizapAdminUrl =
-      request.nextUrl.clone();
+  const isCentralizapHost =
+    host === "connect.marketing1minuto.com" ||
+    host === "www.connect.marketing1minuto.com";
 
-    centralizapAdminUrl.pathname =
-      "/centralizap-admin";
+  const isConnectAdminHost =
+    host === "painel.m1mconnect.com.br";
 
-    return NextResponse.rewrite(
-      centralizapAdminUrl,
-    );
+  const isCentralizapAdminPath =
+    pathname === "/centralizap-admin" ||
+    pathname.startsWith("/centralizap-admin/");
+
+  if (isConnectAdminHost && pathname === "/") {
+    const adminUrl = request.nextUrl.clone();
+    adminUrl.pathname = "/m1m-admin";
+    adminUrl.search = "";
+    return NextResponse.redirect(adminUrl);
+  }
+
+  if (isCentralizapHost && pathname === "/m1m-admin") {
+    const centralizapAdminUrl = request.nextUrl.clone();
+    centralizapAdminUrl.pathname = "/centralizap-admin";
+    return NextResponse.rewrite(centralizapAdminUrl);
+  }
+
+  if (isCentralizapAdminPath) {
+    if (
+      !isCentralizapHost ||
+      pathname !== "/centralizap-admin"
+    ) {
+      return new NextResponse(null, { status: 404 });
+    }
+
+    return NextResponse.next();
+  }
+
+  if (isM1MAdminPath(pathname)) {
+    if (isCentralizapHost) {
+      return NextResponse.next();
+    }
+
+    if (
+      !isConnectAdminHost ||
+      pathname !== "/m1m-admin"
+    ) {
+      return new NextResponse(null, { status: 404 });
+    }
+
+    return NextResponse.next();
   }
 
   if (
@@ -130,6 +156,6 @@ export async function proxy(
 
 export const config = {
   matcher: [
-    "/((?!api|_next/static|_next/image|favicon.ico|sw.js|.*\..*).*)",
+    "/((?!api|_next/static|_next/image|favicon.ico|sw.js|.*\\..*).*)",
   ],
 };

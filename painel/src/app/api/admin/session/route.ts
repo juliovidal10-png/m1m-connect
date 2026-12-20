@@ -20,7 +20,7 @@ export async function GET(
         request,
       ),
     configured:
-      adminAuthService.isConfigured(),
+      adminAuthService.isConfigured(request),
   });
 }
 
@@ -28,7 +28,7 @@ export async function POST(
   request: NextRequest,
 ) {
   if (
-    !adminAuthService.isConfigured()
+    !adminAuthService.isConfigured(request)
   ) {
     return NextResponse.json(
       {
@@ -62,7 +62,7 @@ export async function POST(
 
   if (
     !adminAuthService.validateAdminKey(
-      body.adminKey,
+      body?.adminKey, request,
     )
   ) {
     return NextResponse.json(
@@ -83,7 +83,7 @@ export async function POST(
 
   response.cookies.set(
     M1M_ADMIN_SESSION_COOKIE,
-    adminAuthService.getSessionToken(),
+    adminAuthService.getSessionToken(request),
     {
       httpOnly: true,
       sameSite: "strict",

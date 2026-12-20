@@ -1017,7 +1017,7 @@ const [
       if (!response.ok) {
         throw new Error(
           data?.error ||
-            "Não foi possível entrar no M1M Admin.",
+            "Não foi possível entrar no Centralizap Admin.",
         );
       }
 
@@ -1031,7 +1031,7 @@ const [
       setError(
         loginError instanceof Error
           ? loginError.message
-          : "Não foi possível entrar no M1M Admin.",
+          : "Não foi possível entrar no Centralizap Admin.",
       );
     } finally {
       setSubmitting(false);
@@ -2620,7 +2620,7 @@ setCreatingCompany(
                 </p>
 
                 <h1 className="mt-1 text-2xl font-bold">
-                  M1M Admin
+                  Centralizap Admin
                 </h1>
 
                 <p className="mt-1 text-sm text-black/45">
@@ -2636,7 +2636,7 @@ setCreatingCompany(
               }
               className="h-10 rounded-xl border border-black/10 bg-white px-4 text-xs font-bold text-black/55 transition hover:border-[#0A9090]/25 hover:text-[#087B7B]"
             >
-              Sair do M1M Admin
+              Sair do Centralizap Admin
             </button>
           </header>
 
@@ -5343,7 +5343,7 @@ setCreatingCompany(
           </p>
 
           <h1 className="mt-2 text-2xl font-bold">
-            M1M Admin
+            Centralizap Admin
           </h1>
 
           <p className="mt-2 text-sm leading-6 text-black/50">
@@ -5408,7 +5408,7 @@ setCreatingCompany(
               >
                 {submitting
                   ? "Entrando..."
-                  : "Entrar no M1M Admin"}
+                  : "Entrar no Centralizap Admin"}
               </button>
             </form>
           )}

@@ -1,3 +1,4 @@
+import { buildAdminCompanyScope } from "@/services/admin/admin-company-scope.service";
 import {
   NextRequest,
   NextResponse,
@@ -7,8 +8,16 @@ import {
   adminAuthService,
 } from "@/services/admin/admin-auth.service";
 import {
-  adminCompanyProvisioningService,
-} from "@/services/admin/admin-company-provisioning.service";
+  centralizapCompanyProvisioningService,
+} from "@/services/admin/centralizap-company-provisioning.service";
+
+import {
+  resolveAdminEnvironment,
+} from "@/services/admin/admin-environment.service";
+
+import {
+  selectProvisioningTarget,
+} from "@/services/admin/admin-provisioning-selector.service";
 import {
   prisma,
 } from "@/lib/prisma";
@@ -49,6 +58,20 @@ export async function GET(
     );
   }
 
+  const scopeEnvironment = resolveAdminEnvironment(
+    request.headers.get("host")?.trim().replace(/:443$/, ""),
+  );
+
+  if (!scopeEnvironment) {
+    return NextResponse.json(
+      { error: "Ambiente nao autorizado." },
+      { status: 401 },
+    );
+  }
+
+  const companyScope = buildAdminCompanyScope(scopeEnvironment);
+
+
   try {
     const now =
       new Date();
@@ -83,6 +106,7 @@ export async function GET(
       subscriptionPayments,
     ] = await Promise.all([
       prisma.m1MCompany.findMany({
+        where: companyScope,
         orderBy: {
           createdAt:
             "asc",
@@ -113,6 +137,7 @@ export async function GET(
       }),
 
       prisma.m1MUser.findMany({
+        where: { company: companyScope },
         select: {
           id: true,
           companyId:
@@ -129,14 +154,14 @@ export async function GET(
       }),
 
       prisma.m1MSubscriptionPayment.aggregate({
-        where: {
+        where: { AND: [{
           paidAt: {
             gte:
               monthStart,
             lt:
               nextMonthStart,
           },
-        },
+        }, { company: companyScope }] },
         _sum: {
           amountCents:
             true,
@@ -144,11 +169,11 @@ export async function GET(
       }),
 
       prisma.m1MSubscriptionEvent.findMany({
-        where: {
+        where: { AND: [{
           amountCents: {
             not: null,
           },
-        },
+        }, { company: companyScope }] },
         orderBy: {
           createdAt:
             "desc",
@@ -181,6 +206,7 @@ export async function GET(
       }),
 
       prisma.m1MSubscriptionPayment.findMany({
+        where: { company: companyScope },
         orderBy: {
           paidAt:
             "desc",
@@ -482,15 +508,51 @@ export async function POST(
   }
 
   try {
-    const body =
-      await request.json();
+    const body = await request.json();
+
+    if (
+      !body ||
+      typeof body !== "object" ||
+      Array.isArray(body)
+    ) {
+      return NextResponse.json(
+        { error: "Requisicao invalida." },
+        { status: 400 },
+      );
+    }
+
+    const host = request.headers.get("host");
+
+    const environment = resolveAdminEnvironment(
+      host?.trim().replace(/:443$/, ""),
+    );
+
+    if (!environment) {
+      return NextResponse.json(
+        { error: "Ambiente nao autorizado." },
+        { status: 401 },
+      );
+    }
+
+    const target = selectProvisioningTarget(
+      environment,
+      body.productCode,
+    );
+
+    if (target === "M1M_SAUDE") {
+      return NextResponse.json(
+        {
+          error: "Cadastro Saude aguardando integracao operacional.",
+        },
+        { status: 503 },
+      );
+    }
+
 
     const result =
-      await adminCompanyProvisioningService.provisionCompany({
+      await centralizapCompanyProvisioningService.provisionCompany({
         companyName:
           body.companyName,
-        productCode:
-          body.productCode,
         slug:
           body.slug,
         segment:
@@ -503,7 +565,6 @@ export async function POST(
           body.companyCity,
         companyState:
           body.companyState,
-
         adminName:
           body.adminName,
         adminDisplayName:
@@ -511,8 +572,8 @@ export async function POST(
         adminEmail:
           body.adminEmail,
         adminPhone:
-          body.adminPhone,
-});
+          body.adminPhone
+      });
 
     return NextResponse.json(
       {
@@ -577,6 +638,20 @@ export async function PATCH(
     );
   }
 
+  const scopeEnvironment = resolveAdminEnvironment(
+    request.headers.get("host")?.trim().replace(/:443$/, ""),
+  );
+
+  if (!scopeEnvironment) {
+    return NextResponse.json(
+      { error: "Ambiente nao autorizado." },
+      { status: 401 },
+    );
+  }
+
+  const companyScope = buildAdminCompanyScope(scopeEnvironment);
+
+
   try {
     const body =
       await request.json();
@@ -607,10 +682,10 @@ export async function PATCH(
     }
 
     const company =
-      await prisma.m1MCompany.findUnique({
-        where: {
+      await prisma.m1MCompany.findFirst({
+        where: { AND: [{
           id: companyId,
-        },
+        }, companyScope] },
         select: {
           id: true,
         },

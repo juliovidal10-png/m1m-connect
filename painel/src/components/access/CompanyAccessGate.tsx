@@ -55,7 +55,7 @@ export default function CompanyAccessGate({
   ] = useState(false);
 
   useEffect(() => {
-    if (pathname === "/login" || pathname === "/primeiro-acesso" || pathname === "/esqueci-senha" || pathname === "/redefinir-senha" || pathname === "/aceite" || pathname === "/termos" || pathname === "/privacidade" || pathname === "/lgpd" || pathname === "/whatsapp" || pathname.startsWith("/m1m-admin")) {
+    if (pathname === "/login" || pathname === "/primeiro-acesso" || pathname === "/esqueci-senha" || pathname === "/redefinir-senha" || pathname === "/aceite" || pathname === "/termos" || pathname === "/privacidade" || pathname === "/lgpd" || pathname === "/whatsapp" || (pathname === "/m1m-admin" || pathname.startsWith("/m1m-admin/") || pathname === "/centralizap-admin" || pathname.startsWith("/centralizap-admin/"))) {
       return;
     }
 
@@ -90,7 +90,7 @@ export default function CompanyAccessGate({
     return () => controller.abort();
   }, [pathname]);
 
-  if (pathname === "/login" || pathname === "/primeiro-acesso" || pathname === "/esqueci-senha" || pathname === "/redefinir-senha" || pathname === "/aceite" || pathname === "/termos" || pathname === "/privacidade" || pathname === "/lgpd" || pathname === "/whatsapp" || pathname.startsWith("/m1m-admin")) {
+  if (pathname === "/login" || pathname === "/primeiro-acesso" || pathname === "/esqueci-senha" || pathname === "/redefinir-senha" || pathname === "/aceite" || pathname === "/termos" || pathname === "/privacidade" || pathname === "/lgpd" || pathname === "/whatsapp" || (pathname === "/m1m-admin" || pathname.startsWith("/m1m-admin/") || pathname === "/centralizap-admin" || pathname.startsWith("/centralizap-admin/"))) {
     return children;
   }
 
