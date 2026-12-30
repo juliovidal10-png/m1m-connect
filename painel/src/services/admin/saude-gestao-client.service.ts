@@ -278,8 +278,8 @@ async function executarSaudeGestao(
     : grupo === "microsite" ? ["nome","slogan","telefone","whatsapp","email","endereco","localizacao_url","logo","foto","cor_principal","cor_secundaria","cor_suave"]
     : grupo === "profissionais" ? ["registros","registro"]
     : grupo === "horarios" ? ["semana","resumo","disponibilidades","profissionais","disponibilidade"]
-    : grupo === "usuarios" ? ["registros"]
-    : ["instancia","estado","configurado"];
+    : grupo === "usuarios" ? (alteracoes ? ["registros",Object.keys(alteracoes)[0]] : ["registros"])
+    : (alteracoes ? ["instancia","estado","configurado","acao","qr"] : ["instancia","estado","configurado"]);
 
 
   const campos = Object.keys(resultado.dados);
@@ -327,6 +327,10 @@ async function executarSaudeGestao(
     }
   }
 
+  if(grupo==="whatsapp"&&alteracoes){
+    const qr=resultado.dados.qr;
+    if(typeof qr!=="string"||(qr!==""&&(!/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(qr)||qr.length>60000)))throw new Error("QR_INVALIDO");
+  }
   return resultado.dados;
 }
 

@@ -8,10 +8,10 @@ import {
 } from "@/services/admin/saude-gestao-assinatura.service";
 
 export type SaudeGrupoEditavel =
-  "clinica" | "assistente" | "horarios" | "profissionais" | "microsite";
+  "clinica" | "assistente" | "horarios" | "profissionais" | "microsite" | "usuarios" | "whatsapp";
 
 export function isSaudeGrupoEditavel(g: unknown): g is SaudeGrupoEditavel {
-  return typeof g === "string" && ["clinica","assistente","horarios","profissionais","microsite"].includes(g);
+  return typeof g === "string" && ["clinica","assistente","horarios","profissionais","microsite","usuarios","whatsapp"].includes(g);
 }
 
 const limites = {
@@ -35,6 +35,24 @@ export function validarEdicaoSaude(
   alteracoes: unknown,
 ): Record<string, string> {
 
+
+  if (grupo === "usuarios") {
+    if (!alteracoes || typeof alteracoes !== "object" || Array.isArray(alteracoes)) throw new Error("ALTERACOES_INVALIDAS");
+    const entries=Object.entries(alteracoes), campo=entries[0]?.[0];
+    if(entries.length!==1||!["novo_usuario","editar_usuario","status_usuario"].includes(campo)||typeof entries[0][1]!=="string"||entries[0][1].length>1024)throw new Error("CAMPO_NAO_AUTORIZADO");
+    let r: any; try{r=JSON.parse(entries[0][1])}catch{throw new Error("USUARIO_INVALIDO")}
+    const ks=campo==="novo_usuario"?["nome","email","perfil"]:campo==="editar_usuario"?["id","nome","email"]:["id","ativo"];
+    if(!r||typeof r!=="object"||Array.isArray(r)||Object.keys(r).length!==ks.length||!ks.every(k=>Object.hasOwn(r,k)))throw new Error("USUARIO_INVALIDO");
+    if(campo!=="novo_usuario"&&(!Number.isSafeInteger(r.id)||r.id<1))throw new Error("USUARIO_INVALIDO");
+    if(campo==="status_usuario"){if(![0,1].includes(r.ativo))throw new Error("STATUS_INVALIDO");}
+    else if(typeof r.nome!=="string"||!r.nome||r.nome!==r.nome.trim()||[...r.nome].length>150||/[\x00-\x1f\x7f]/.test(r.nome)||typeof r.email!=="string"||r.email.length>254||r.email!==r.email.trim()||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(r.email)||(campo==="novo_usuario"&&!["admin","recepcao"].includes(r.perfil)))throw new Error("USUARIO_INVALIDO");
+    return {[campo]:entries[0][1]};
+  }
+
+  if (grupo === "whatsapp") {
+    if(!alteracoes||typeof alteracoes!=="object"||Array.isArray(alteracoes)||Object.keys(alteracoes).length!==1||(alteracoes as Record<string,unknown>).acao!=="gerar_qr")throw new Error("ACAO_NAO_AUTORIZADA");
+    return {acao:"gerar_qr"};
+  }
 
   if (grupo === "microsite") {
     if (!alteracoes || typeof alteracoes !== "object" || Array.isArray(alteracoes)) throw new Error("ALTERACOES_INVALIDAS");
