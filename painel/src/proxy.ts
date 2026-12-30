@@ -7,6 +7,11 @@ import {
   sessionService,
 } from "@/services/auth/session.service";
 
+import {
+  adminAuthService,
+  M1M_ADMIN_SESSION_COOKIE,
+} from "@/services/admin/admin-auth.service";
+
 const SESSION_COOKIE_NAME =
   "m1m_session";
 
@@ -79,6 +84,21 @@ export async function proxy(
     return NextResponse.next();
   }
 
+  // The dedicated Saúde management page is served only on the Connect
+  // Admin host and requires the existing scoped administrative session.
+  if (/^\/m1m-admin\/companies\/[A-Za-z0-9_-]{1,128}\/manage-saude$/.test(pathname)) {
+    if (!isConnectAdminHost) {
+      return new NextResponse(null, { status: 404 });
+    }
+    const adminToken = request.cookies.get(M1M_ADMIN_SESSION_COOKIE)?.value;
+    if (!adminAuthService.validateSessionToken(adminToken, request)) {
+      const adminUrl = request.nextUrl.clone();
+      adminUrl.pathname = "/m1m-admin";
+      adminUrl.search = "";
+      return NextResponse.redirect(adminUrl);
+    }
+    return NextResponse.next();
+  }
   if (isM1MAdminPath(pathname)) {
     if (isCentralizapHost) {
       return NextResponse.next();
