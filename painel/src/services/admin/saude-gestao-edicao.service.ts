@@ -8,7 +8,11 @@ import {
 } from "@/services/admin/saude-gestao-assinatura.service";
 
 export type SaudeGrupoEditavel =
-  "clinica" | "assistente";
+  "clinica" | "assistente" | "horarios" | "profissionais" | "microsite";
+
+export function isSaudeGrupoEditavel(g: unknown): g is SaudeGrupoEditavel {
+  return typeof g === "string" && ["clinica","assistente","horarios","profissionais","microsite"].includes(g);
+}
 
 const limites = {
   clinica: {
@@ -31,6 +35,41 @@ export function validarEdicaoSaude(
   alteracoes: unknown,
 ): Record<string, string> {
 
+
+  if (grupo === "microsite") {
+    if (!alteracoes || typeof alteracoes !== "object" || Array.isArray(alteracoes)) throw new Error("ALTERACOES_INVALIDAS");
+    const entradas = Object.entries(alteracoes);
+    if (!entradas.length || entradas.some(([k,v]) => !["cor_principal","cor_secundaria","cor_suave"].includes(k) || typeof v !== "string" || !/^#[0-9A-Fa-f]{6}$/.test(v))) throw new Error("COR_INVALIDA");
+    return Object.fromEntries(entradas.map(([k,v]) => [k,String(v).toUpperCase()]));
+  }
+  if (grupo === "horarios" || grupo === "profissionais") {
+    if (!alteracoes || typeof alteracoes !== "object" || Array.isArray(alteracoes)) throw new Error("ALTERACOES_INVALIDAS");
+    const entradas=Object.entries(alteracoes);
+    const chave=grupo==="horarios"?(entradas[0]?.[0]==="disponibilidade"?"disponibilidade":"semana"):"registro";
+    if (entradas.length!==1 || entradas[0][0]!==chave || typeof entradas[0][1]!=="string" || entradas[0][1].length>4096) throw new Error("CAMPO_NAO_AUTORIZADO");
+    const raw=entradas[0][1];
+    let d: any;
+    try{d=JSON.parse(raw)}catch{throw new Error("JSON_INVALIDO")}
+    if(!d||typeof d!=="object"||Array.isArray(d))throw new Error("DADOS_INVALIDOS");
+    if(grupo==="horarios"&&chave==="disponibilidade"){
+      const ks=["id","profissional_id","dia_semana","inicio","fim","ativo"];
+      if(Object.keys(d).length!==ks.length||ks.some(k=>!Object.hasOwn(d,k))||!Number.isSafeInteger(d.id)||d.id<0||!Number.isSafeInteger(d.profissional_id)||d.profissional_id<1||!Number.isInteger(d.dia_semana)||d.dia_semana<1||d.dia_semana>7||![0,1].includes(d.ativo)||typeof d.inicio!=="string"||typeof d.fim!=="string"||!/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(d.inicio)||!/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(d.fim)||d.inicio>=d.fim)throw new Error("DISPONIBILIDADE_INVALIDA");
+    } else if(grupo==="horarios"){
+      if(Object.keys(d).length!==7)throw new Error("HORARIOS_INVALIDOS");
+      for(let i=1;i<=7;i++){
+        const x=d[i];
+        if(!x||Object.keys(x).length!==5||!["0","1"].includes(x.aberto)||["inicio","fim","inicio2","fim2"].some(k=>typeof x[k]!=="string"||!/^$|^(?:[01]\d|2[0-3]):[0-5]\d$/.test(x[k])))throw new Error("HORARIOS_INVALIDOS");
+        if(x.aberto==="0" && [x.inicio,x.fim,x.inicio2,x.fim2].some(Boolean))throw new Error("HORARIOS_INVALIDOS");
+        if(x.aberto==="1" && (!x.inicio||!x.fim||x.inicio>=x.fim||Boolean(x.inicio2)!==Boolean(x.fim2)||(x.inicio2&&(x.inicio2>=x.fim2||x.inicio2<x.fim))))throw new Error("HORARIOS_INVALIDOS");
+      }
+    } else {
+      const ks=["id","nome","especialidade","modelo_consulta","modelo_retorno","modelo_exame"];
+      if(Object.keys(d).length!==ks.length||ks.some(k=>!Object.hasOwn(d,k))||!Number.isSafeInteger(d.id)||d.id<0)throw new Error("PROFISSIONAL_INVALIDO");
+      for(const [k,max] of [["nome",150],["especialidade",120]] as const)if(typeof d[k]!=="string"||!d[k]||d[k]!==d[k].trim()||[...d[k]].length>max||/[\x00-\x1f\x7f]/.test(d[k]))throw new Error("PROFISSIONAL_INVALIDO");
+      if(["modelo_consulta","modelo_retorno","modelo_exame"].some(k=>!["agendado","ordem_chegada"].includes(d[k])))throw new Error("MODALIDADE_INVALIDA");
+    }
+    return {[chave]:raw};
+  }
   return validarCamposSaudeBR(grupo, alteracoes);
 
 }

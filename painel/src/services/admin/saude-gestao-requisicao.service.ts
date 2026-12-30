@@ -2,6 +2,7 @@ import "server-only";
 
 import {
   validarEdicaoSaude,
+  isSaudeGrupoEditavel,
 } from "./saude-gestao-edicao.service";
 
 const ORIGEM_ADMIN =
@@ -141,7 +142,7 @@ export async function validarRequisicaoEdicaoSaude(
     throw new Error("EMPRESA_INVALIDA");
   }
 
-  if (grupo !== "clinica" && grupo !== "assistente") {
+  if (!isSaudeGrupoEditavel(grupo)) {
     throw new Error("GRUPO_INVALIDO");
   }
 

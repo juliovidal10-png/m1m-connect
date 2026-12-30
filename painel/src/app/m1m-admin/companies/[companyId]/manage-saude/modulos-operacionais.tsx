@@ -1,0 +1,66 @@
+"use client";
+import { useState } from "react";
+
+type Linha = Record<string, string | number | null | boolean>;
+type Dia = { aberto: string; inicio: string; fim: string; inicio2: string; fim2: string };
+type Semana = Record<string,Dia>;
+const dias=["Segunda-feira","Terça-feira","Quarta-feira","Quinta-feira","Sexta-feira","Sábado","Domingo"];
+const emptyDia=():Dia=>({aberto:"0",inicio:"",fim:"",inicio2:"",fim2:""});
+const emptySemana=():Semana=>Object.fromEntries(dias.map((_,i)=>[String(i+1),emptyDia()]));
+const campo="mt-1 w-full rounded-lg border border-[#D6E7DF] bg-white p-2.5 text-sm text-[#073F37]";
+const botao="rounded-lg bg-[#006B4E] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#073F37] disabled:opacity-50";
+const soft="rounded-xl border border-[#D6E7DF] bg-[#F4F8F6] p-4";
+function lista(v:unknown):Linha[]{try{const r=JSON.parse(String(v));return Array.isArray(r)?r.filter(x=>x&&typeof x==="object"&&!Array.isArray(x)):[]}catch{return []}}
+function semana(v:unknown):Semana{try{const x=JSON.parse(String(v));return x&&Object.keys(x).length===7?x:emptySemana()}catch{return emptySemana()}}
+const novo=()=>({id:0,nome:"",especialidade:"",modelo_consulta:"ordem_chegada",modelo_retorno:"agendado",modelo_exame:"agendado"});
+const modo=(v:unknown)=>v==="ordem_chegada"?"Ordem de chegada":v==="agendado"?"Agendamento":"Não definido";
+const ativo=(v:unknown)=>v===1||v==="1"||v===true;
+export default function ModulosOperacionais({companyId,grupo,dados,onClinica}:{companyId:string;grupo:string;dados:Record<string,unknown>;onClinica:()=>void}){
+  const [atual,setAtual]=useState(dados);
+  const [sem,setSem]=useState(()=>semana(dados.semana));
+  const [cores,setCores]=useState(()=>Object.fromEntries(["cor_principal","cor_secundaria","cor_suave"].map(k=>[k,String(dados[k]||"#006B4E")])));
+  const [disp,setDisp]=useState<{id:number;profissional_id:number;dia_semana:number;inicio:string;fim:string;ativo:number}|null>(null);
+  const [prof,setProf]=useState<ReturnType<typeof novo>|null>(null);
+  const [ocupado,setOcupado]=useState(false);
+  const [retorno,setRetorno]=useState("");
+  const [erro,setErro]=useState("");
+  async function salvar(alteracoes:Record<string,string>){
+    if(ocupado)return;setOcupado(true);setRetorno("");setErro("");
+    try{
+      const resp=await fetch("/api/admin/saude/gestao",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json","X-M1M-Admin-Action":"saude-gestao-edicao-v1"},body:JSON.stringify({companyId,grupo,alteracoes})});
+      const r=await resp.json();
+      if(!resp.ok||r.companyId!==companyId||r.grupo!==grupo||!r.dados)throw Error("Não foi possível confirmar o salvamento. Atualize e confira os dados.");
+      for(const [k,v] of Object.entries(alteracoes))if(r.dados[k]!==v)throw Error("Salvamento não confirmado. Reabra o módulo.");
+      setAtual(r.dados);if(grupo==="horarios"){setSem(semana(r.dados.semana));setDisp(null);}if(grupo==="profissionais")setProf(null);setRetorno("Configurações salvas com sucesso.");
+    }catch(e){setErro(e instanceof Error?e.message:"Não foi possível salvar.");}finally{setOcupado(false)}
+  }
+  const registros=lista(atual.registros);
+  const alterarDia=(i:string,k:keyof Dia,v:string)=>setSem(s=>({...s,[i]:{...s[i],[k]:v}}));
+  return <div className="space-y-5">
+    {retorno&&<p role="status" className="rounded-lg bg-emerald-50 p-3 text-sm font-semibold text-[#006B4E]">{retorno}</p>}
+    {erro&&<p role="alert" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">{erro}</p>}
+    {grupo==="microsite"&&<>
+      <div className={soft}><h3 className="font-semibold">{String(atual.nome||"")}</h3><p className="mt-1 text-sm">{String(atual.slogan||"")}</p><p className="mt-3 text-sm text-slate-600">Os dados de contato, localização e apresentação são compartilhados com Clínica e identidade.</p><button className="mt-3 text-sm font-semibold text-[#006B4E] underline" onClick={onClinica}>Editar dados da clínica</button></div>
+      <form onSubmit={e=>{e.preventDefault();void salvar(Object.fromEntries(Object.entries(cores).map(([k,v])=>[k,v.toUpperCase()])));}} className="space-y-4">
+      <h3 className="font-semibold">Paleta do microsite</h3><div className="grid gap-4 sm:grid-cols-3">{[["cor_principal","Cor principal"],["cor_secundaria","Cor secundária"],["cor_suave","Cor suave"]].map(([k,label])=><label key={k} className="text-sm font-semibold">{label}<span className="mt-2 flex items-center gap-3"><input type="color" className="h-12 w-16 cursor-pointer rounded-lg border border-[#D6E7DF]" value={cores[k]} onChange={e=>setCores(c=>({...c,[k]:e.target.value}))}/><span>{cores[k].toUpperCase()}</span></span></label>)}</div><button disabled={ocupado} className={botao}>Salvar cores</button></form>
+      <div className={soft}><h3 className="text-sm font-semibold">Imagens da identidade</h3><p className="mt-2 text-xs break-all">Logo: {String(atual.logo||"Padrão")}</p><p className="mt-1 text-xs break-all">Foto: {String(atual.foto||"Padrão")}</p><p className="mt-2 text-xs text-slate-600">O catálogo de especialidades é gerado pelos profissionais cadastrados.</p></div>
+    </>}
+    {grupo==="horarios"&&<>
+      <p className="text-sm text-slate-600">Funcionamento geral da clínica. Não altera automaticamente o horário de cada profissional.</p>
+      <form onSubmit={e=>{e.preventDefault();void salvar({semana:JSON.stringify(sem)})}} className="space-y-3">
+        {dias.map((d,i)=>{const k=String(i+1),v=sem[k]||emptyDia();return <div key={d} className="rounded-xl border border-[#D6E7DF] p-3"><div className="flex items-center justify-between gap-3"><span className="font-semibold text-sm">{d}</span><label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={v.aberto==="1"} onChange={e=>setSem(s=>({...s,[k]:e.target.checked?{...emptyDia(),aberto:"1",inicio:"08:00",fim:"17:00"}:emptyDia()}))}/>Aberto</label></div>{v.aberto==="1"&&<div className="mt-2 grid grid-cols-2 gap-3 md:grid-cols-4">{([["inicio","Início"],["fim","Fim"],["inicio2","2º início"],["fim2","2º fim"]] as const).map(([f,l])=><label key={f} className="text-xs font-semibold">{l}<input type="time" className={campo} value={v[f]} required={f==="inicio"||f==="fim"} onChange={e=>alterarDia(k,f,e.target.value)}/></label>)}</div>}</div>})}
+        <button className={botao} disabled={ocupado}>Salvar horários</button>
+      </form>
+      <div className={soft}><div className="flex flex-wrap justify-between gap-3"><h3 className="font-semibold">Disponibilidades individuais</h3><button type="button" className={botao} onClick={()=>setDisp({id:0,profissional_id:0,dia_semana:1,inicio:"08:00",fim:"12:00",ativo:1})}>+ Nova disponibilidade</button></div>{lista(atual.disponibilidades).length===0?<p className="mt-2 text-sm text-slate-600">Nenhuma disponibilidade individual cadastrada. Atendimento por ordem de chegada não exige horário de agendamento.</p>:lista(atual.disponibilidades).map((x,i)=><div key={i} className="mt-2 flex justify-between gap-2 border-b border-[#D6E7DF] pb-2"><p className="text-sm">{String(x.nome)} · {dias[Number(x.dia_semana)-1]||String(x.dia_semana)} · {String(x.inicio).slice(0,5)}–{String(x.fim).slice(0,5)} · {ativo(x.ativo)?"Ativo":"Inativo"}</p><button className="text-sm font-semibold text-[#006B4E]" onClick={()=>setDisp({id:Number(x.id),profissional_id:Number(x.profissional_id),dia_semana:Number(x.dia_semana),inicio:String(x.inicio).slice(0,5),fim:String(x.fim).slice(0,5),ativo:ativo(x.ativo)?1:0})}>Editar</button></div>)}</div>
+      {disp&&<form className="space-y-3 rounded-xl border border-[#006B4E] p-4" onSubmit={e=>{e.preventDefault();void salvar({disponibilidade:JSON.stringify(disp)})}}><h3 className="font-semibold">Disponibilidade individual</h3><div className="grid gap-3 sm:grid-cols-2"><label className="text-sm font-semibold">Profissional<select required className={campo} value={disp.profissional_id||""} onChange={e=>setDisp(p=>p?{...p,profissional_id:Number(e.target.value)}:p)}><option value="">Selecione</option>{lista(atual.profissionais).filter(x=>ativo(x.ativo)).map(x=><option key={String(x.id)} value={Number(x.id)}>{String(x.nome)}</option>)}</select></label><label className="text-sm font-semibold">Dia da semana<select className={campo} value={disp.dia_semana} onChange={e=>setDisp(p=>p?{...p,dia_semana:Number(e.target.value)}:p)}>{dias.map((x,i)=><option key={x} value={i+1}>{x}</option>)}</select></label><label className="text-sm font-semibold">Início<input type="time" className={campo} required value={disp.inicio} onChange={e=>setDisp(p=>p?{...p,inicio:e.target.value}:p)}/></label><label className="text-sm font-semibold">Fim<input type="time" className={campo} required value={disp.fim} onChange={e=>setDisp(p=>p?{...p,fim:e.target.value}:p)}/></label></div><label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={disp.ativo===1} onChange={e=>setDisp(p=>p?{...p,ativo:e.target.checked?1:0}:p)}/>Disponibilidade ativa</label><div className="flex gap-3"><button disabled={ocupado} className={botao}>Salvar disponibilidade</button><button type="button" className="font-semibold text-sm" onClick={()=>setDisp(null)}>Cancelar</button></div></form>}
+    </>}
+    {grupo==="profissionais"&&<>
+      <div className="flex items-center justify-between"><h3 className="font-semibold">Profissionais cadastrados ({registros.length})</h3><button className={botao} onClick={()=>setProf(novo())}>+ Novo profissional</button></div>
+      {!registros.length&&<p className="text-sm text-slate-600">Nenhum profissional cadastrado.</p>}
+      {registros.map(x=><div key={String(x.id)} className="rounded-xl border border-[#D6E7DF] p-4"><div className="flex flex-wrap justify-between items-start gap-3"><div><h3 className="font-semibold">{String(x.nome)}</h3><p className="text-sm text-slate-600">{String(x.especialidade)}</p><p className="mt-2 text-xs text-[#006B4E]">{ativo(x.ativo)?"Ativo":"Inativo"}</p></div><button className="text-sm font-semibold text-[#006B4E] hover:underline" onClick={()=>setProf({id:Number(x.id),nome:String(x.nome),especialidade:String(x.especialidade),modelo_consulta:String(x.modelo_consulta),modelo_retorno:String(x.modelo_retorno),modelo_exame:String(x.modelo_exame)})}>Editar</button></div><div className="mt-3 grid gap-2 sm:grid-cols-3 text-xs"><p>Consulta: {modo(x.modelo_consulta)}</p><p>Retorno: {modo(x.modelo_retorno)}</p><p>Exame: {modo(x.modelo_exame)}</p></div></div>)}
+      {prof&&<form className="rounded-xl border border-[#006B4E] p-4 space-y-3" onSubmit={e=>{e.preventDefault();void salvar({registro:JSON.stringify({...prof,nome:prof.nome.trim(),especialidade:prof.especialidade.trim()})})}}><h3 className="font-semibold">{prof.id?"Editar profissional":"Novo profissional"}</h3><div className="grid gap-3 sm:grid-cols-2">{([["nome","Nome",150],["especialidade","Especialidade",120]] as const).map(([k,l,max])=><label key={k} className="text-sm font-semibold">{l}<input className={campo} required maxLength={max} value={prof[k]} onChange={e=>setProf(p=>p?{...p,[k]:e.target.value}:p)}/></label>)}</div><div className="grid gap-3 sm:grid-cols-3">{([["modelo_consulta","Consulta"],["modelo_retorno","Retorno"],["modelo_exame","Exame"]] as const).map(([k,l])=><label key={k} className="text-sm font-semibold">{l}<select className={campo} value={prof[k]} onChange={e=>setProf(p=>p?{...p,[k]:e.target.value}:p)}><option value="ordem_chegada">Ordem de chegada</option><option value="agendado">Agendamento</option></select></label>)}</div><div className="flex gap-3"><button className={botao} disabled={ocupado}>Salvar profissional</button><button type="button" className="text-sm font-semibold" onClick={()=>setProf(null)}>Cancelar</button></div></form>}
+    </>}
+    {grupo==="usuarios"&&<><h3 className="font-semibold">Equipe da clínica ({registros.length})</h3>{registros.map(x=><div key={String(x.id)} className="rounded-xl border border-[#D6E7DF] p-4"><h3 className="font-semibold">{String(x.nome)}</h3><p className="text-sm text-slate-600">{String(x.email)}</p><div className="mt-2 flex flex-wrap gap-2 text-xs"><span className="rounded-lg bg-[#EFF6F3] px-2 py-1">{x.perfil==="admin"?"Administrador":"Recepção"}</span><span className="rounded-lg bg-[#EFF6F3] px-2 py-1">{ativo(x.ativo)?"Ativo":"Inativo"}</span><span className="rounded-lg bg-amber-50 px-2 py-1">{ativo(x.primeiro_acesso_pendente)?"Primeiro acesso pendente":"Acesso configurado"}</span></div></div>)}<p className="text-sm text-slate-600">A edição de acessos e o convite individual permanecem protegidos até a integração do primeiro acesso.</p></>}
+    {grupo==="whatsapp"&&<><div className={soft}><h3 className="font-semibold">Instância individual</h3><p className="mt-2 break-all text-sm">{String(atual.instancia||"Ainda não configurada")}</p><p className="mt-3 text-sm font-semibold">{atual.estado==="open"?"Conectado":atual.estado==="connecting"?"Conectando":atual.estado==="close"?"Desconectado":atual.estado==="nao_configurado"?"Configuração pendente":"Conexão indisponível"}</p></div><p className="text-sm text-slate-600">A consulta não cria instância, não gera QR Code e não conecta números. A conexão real exige autorização e configuração individual.</p></>}
+  </div>
+}

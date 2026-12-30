@@ -8,6 +8,7 @@ import {
 import {
   prepararSaudeGestaoGravacao,
   validarEdicaoSaude,
+  isSaudeGrupoEditavel,
 } from "./saude-gestao-edicao.service";
 
 type Transporte = typeof fetch;
@@ -59,7 +60,7 @@ function exigirGravacaoInstanciaAutorizada(
   if (!registro || typeof registro !== "object" || Array.isArray(registro)) throw new Error("GRAVACAO_INSTANCIA_DESABILITADA");
   const { hostname, grupos } = registro as Record<string, unknown>;
   if (Object.keys(registro).length !== 2 || hostname !== url.hostname || !Array.isArray(grupos) ||
-      grupos.some(g => g !== "clinica" && g !== "assistente") || !grupos.includes(grupo)) {
+      grupos.some(g => !isSaudeGrupoEditavel(g)) || !grupos.includes(grupo)) {
     throw new Error("GRAVACAO_INSTANCIA_DESABILITADA");
   }
 }
@@ -128,6 +129,7 @@ async function executarSaudeGestao(
   );
 
   if (alteracoes !== undefined) {
+    if (!isSaudeGrupoEditavel(grupo)) throw new Error("GRUPO_NAO_AUTORIZADO");
     exigirGravacaoInstanciaAutorizada(url, destino.instancia, grupo);
   }
 
@@ -140,7 +142,7 @@ async function executarSaudeGestao(
     : prepararSaudeGestaoGravacao(
         destino.segredo,
         destino.instancia,
-        grupo,
+        grupo as import("./saude-gestao-edicao.service").SaudeGrupoEditavel,
         alteracoes,
       );
 
@@ -272,10 +274,13 @@ async function executarSaudeGestao(
         "email", "endereco", "localizacao_url",
         "horarios", "horarios_semanais",
       ]
-    : [
-        "nome", "saudacao",
-        "informacoes", "orientacoes",
-      ];
+    : grupo === "assistente" ? ["nome","saudacao","informacoes","orientacoes"]
+    : grupo === "microsite" ? ["nome","slogan","telefone","whatsapp","email","endereco","localizacao_url","logo","foto","cor_principal","cor_secundaria","cor_suave"]
+    : grupo === "profissionais" ? ["registros","registro"]
+    : grupo === "horarios" ? ["semana","resumo","disponibilidades","profissionais","disponibilidade"]
+    : grupo === "usuarios" ? ["registros"]
+    : ["instancia","estado","configurado"];
+
 
   const campos = Object.keys(resultado.dados);
 
@@ -350,6 +355,7 @@ export async function gravarSaudeGestao(
     throw new Error("GRAVACAO_REMOTA_DESABILITADA");
   }
 
+  if (!isSaudeGrupoEditavel(grupo)) throw new Error("GRUPO_NAO_AUTORIZADO");
   const dados = validarEdicaoSaude(
     grupo,
     alteracoes,

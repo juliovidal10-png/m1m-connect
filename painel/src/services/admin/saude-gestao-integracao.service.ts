@@ -13,7 +13,9 @@ import {
   validarEdicaoSaude,
 } from "@/services/admin/saude-gestao-edicao.service";
 
-type Grupo = "clinica" | "assistente";
+import { isSaudeGestaoGrupo, type SaudeGestaoGrupo } from "./saude-gestao-assinatura.service";
+import { isSaudeGrupoEditavel } from "./saude-gestao-edicao.service";
+type Grupo = SaudeGestaoGrupo;
 
 export function obterSegredoSaude(
   instancia: string,
@@ -95,7 +97,7 @@ export async function lerConfiguracaoSaude(
     throw new Error("EMPRESA_INVALIDA");
   }
 
-  if (grupo !== "clinica" && grupo !== "assistente") {
+  if (!isSaudeGestaoGrupo(grupo)) {
     throw new Error("GRUPO_INVALIDO");
   }
 
@@ -150,7 +152,7 @@ export async function gravarConfiguracaoSaude(
     throw new Error("EMPRESA_INVALIDA");
   }
 
-  if (grupo !== "clinica" && grupo !== "assistente") {
+  if (!isSaudeGrupoEditavel(grupo)) {
     throw new Error("GRUPO_INVALIDO");
   }
 

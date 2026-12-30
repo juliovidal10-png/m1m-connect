@@ -1,5 +1,7 @@
 import { consultarEstadoComercialSaude } from "@/services/admin/saude-gestao-vinculo.service";
 import "server-only";
+import { isSaudeGestaoGrupo } from "@/services/admin/saude-gestao-assinatura.service";
+import { isSaudeGrupoEditavel } from "@/services/admin/saude-gestao-edicao.service";
 
 import {
   NextRequest,
@@ -125,8 +127,7 @@ export async function GET(request: NextRequest) {
     grupos.length > 1 ||
     (
       grupos.length === 1 &&
-      grupos[0] !== "clinica" &&
-      grupos[0] !== "assistente"
+      !isSaudeGestaoGrupo(grupos[0])
     )
   ) {
     return responder(
@@ -149,7 +150,7 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    if (grupo === "clinica" || grupo === "assistente") {
+    if (isSaudeGestaoGrupo(grupo)) {
       const configuracao = await lerConfiguracaoSaude(
         environment,
         companyId,
@@ -292,7 +293,7 @@ export async function POST(
 
   const grupo = entrada.grupo;
 
-  if (grupo !== "clinica" && grupo !== "assistente") {
+  if (!isSaudeGrupoEditavel(grupo)) {
     return responder(
       { error: "GRUPO_INVALIDO" },
       400,

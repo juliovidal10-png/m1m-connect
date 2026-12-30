@@ -1,6 +1,9 @@
 "use client";
 
 import FormularioConfiguracao from "./formulario-configuracao";
+import ModulosOperacionais from "./modulos-operacionais";
+import type { SaudeGestaoGrupo } from "@/services/admin/saude-gestao-assinatura.service";
+const grupos: SaudeGestaoGrupo[] = ["clinica","microsite","profissionais","horarios","usuarios","assistente","whatsapp"];
 
 import { useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
@@ -76,7 +79,7 @@ export default function GerenciarSaudePage() {
   const [configuracao, setConfiguracao] =
     useState<{
       companyId: string;
-      grupo: "clinica" | "assistente";
+      grupo: SaudeGestaoGrupo;
       dados: Record<string, unknown>;
     } | null>(null);
 
@@ -164,13 +167,13 @@ export default function GerenciarSaudePage() {
       !empresa ||
       !empresa.operacionalDisponivel ||
       empresa.companyId !== companyId ||
-      (secao !== 0 && secao !== 5)
+      secao === null
     ) {
       return () => controller.abort();
     }
 
     const grupo =
-      secao === 0 ? "clinica" : "assistente";
+      grupos[secao];
 
     setConfigCarregando(true);
 
@@ -321,7 +324,7 @@ export default function GerenciarSaudePage() {
                   </button>
                 </div>
 
-                {(secao === 0 || secao === 5) ? (
+                {(
                   <div className="mt-5">
                     {configCarregando && (
                       <p role="status">
@@ -336,39 +339,10 @@ export default function GerenciarSaudePage() {
                       </p>
                     )}
 
-                    {!configCarregando &&
-                      !configErro &&
-                      configuracao &&
-                      configuracao.companyId === companyId &&
-                      configuracao.grupo ===
-                        (secao === 0 ? "clinica" : "assistente") && (
-                        <FormularioConfiguracao
-                          key={companyId + ":" + secao}
-                          companyId={companyId}
-                          grupo={secao === 0 ? "clinica" : "assistente"}
-                          dados={configuracao.dados}
-                        />
+                    {!configCarregando && !configErro && configuracao && configuracao.companyId === companyId && configuracao.grupo === grupos[secao] && (
+                      secao === 0 || secao === 5 ? <FormularioConfiguracao key={companyId+":"+secao} companyId={companyId} grupo={secao===0?"clinica":"assistente"} dados={configuracao.dados}/> :
+                      <ModulosOperacionais key={companyId+":"+secao} companyId={companyId} grupo={grupos[secao]} dados={configuracao.dados} onClinica={()=>setSecao(0)}/>
                     )}
-                  </div>
-                ) : (
-                  <div className="mt-5">
-                    <p className="text-sm text-slate-600">
-                      Integração operacional pendente.
-                    </p>
-                    <div className="mt-4 grid gap-4 md:grid-cols-2">
-                      {secoes[secao].campos.map(campo => (
-                        <label key={campo} className="block">
-                          <span className="text-sm font-semibold">
-                            {campo}
-                          </span>
-                          <input
-                            disabled
-                            placeholder="Aguardando integração"
-                            className="mt-2 w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm"
-                          />
-                        </label>
-                      ))}
-                    </div>
                   </div>
                 )}
               </section>

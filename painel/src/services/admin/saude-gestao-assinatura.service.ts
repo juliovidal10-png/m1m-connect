@@ -8,7 +8,16 @@ import {
 
 export type SaudeGestaoGrupo =
   | "clinica"
-  | "assistente";
+  | "assistente"
+  | "microsite"
+  | "profissionais"
+  | "horarios"
+  | "usuarios"
+  | "whatsapp";
+
+export function isSaudeGestaoGrupo(g: unknown): g is SaudeGestaoGrupo {
+  return typeof g === "string" && ["clinica","microsite","profissionais","horarios","usuarios","assistente","whatsapp"].includes(g);
+}
 
 export type SaudeGestaoLeitura = {
   acao: "ler";
@@ -75,7 +84,7 @@ export function prepararSaudeGestaoLeitura(
   instancia: string,
   grupo: SaudeGestaoGrupo,
 ): SaudeGestaoSolicitacao {
-  if (grupo !== "clinica" && grupo !== "assistente") {
+  if (!isSaudeGestaoGrupo(grupo)) {
     throw new Error("GRUPO_NAO_AUTORIZADO");
   }
 
