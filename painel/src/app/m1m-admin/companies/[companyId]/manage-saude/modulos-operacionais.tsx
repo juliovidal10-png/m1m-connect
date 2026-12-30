@@ -41,7 +41,7 @@ export default function ModulosOperacionais({companyId,grupo,dados,onClinica}:{c
     try{
       const r=await fetch("/api/admin/saude/gestao?companyId="+encodeURIComponent(companyId)+"&grupo=whatsapp",{credentials:"same-origin",cache:"no-store"});
       const d=await r.json();if(!r.ok||d.companyId!==companyId||d.grupo!=="whatsapp"||!d.dados)throw Error("Não foi possível consultar a conexão.");
-      setAtual(d.dados);
+      setAtual(prev=>({...d.dados,...(d.dados.estado!=="open"&&d.dados.configurado==="sim"&&d.dados.instancia===prev.instancia&&typeof prev.qr==="string"?{qr:prev.qr}:{})}));
     }catch(e){setErro(e instanceof Error?e.message:"Conexão indisponível.");}finally{setOcupado(false)}
   }
 
@@ -90,6 +90,36 @@ export default function ModulosOperacionais({companyId,grupo,dados,onClinica}:{c
       <div className="flex justify-end gap-3"><button className={botao} disabled={ocupado}>{usuario.id?"Salvar alterações":"Criar usuário"}</button></div></form>}
       <p className="text-sm text-slate-600">Os administradores são protegidos neste painel. A inativação mantém o histórico do colaborador. O convite individual depende da integração do primeiro acesso.</p>
     </>}
-    {grupo==="whatsapp"&&<><div className={soft}><h3 className="font-semibold">Instância individual</h3><p className="mt-2 break-all text-sm">{String(atual.instancia||"Ainda não configurada")}</p><p className="mt-3 text-sm font-semibold">{atual.estado==="open"?"Conectado":atual.estado==="connecting"?"Conectando":atual.estado==="close"?"Desconectado":atual.estado==="nao_configurado"?"Configuração pendente":"Conexão indisponível"}</p></div>{atual.configurado==="sim"&&<div className="flex flex-wrap gap-3">{atual.estado!=="open"&&<button type="button" disabled={ocupado} className={botao} onClick={()=>void salvar({acao:"gerar_qr"})}>Gerar QR Code</button>}<button type="button" disabled={ocupado} className="rounded-lg border border-[#006B4E] px-4 py-2.5 text-sm font-semibold text-[#006B4E]" onClick={()=>void atualizarWhatsApp()}>Atualizar status</button></div>}{atual.configurado!=="sim"?<p className="text-sm text-slate-600">A conexão individual ainda precisa ser configurada. Não utilize a instância de outra clínica.</p>:<p className="text-sm text-slate-600">Gere o QR e escaneie com o aplicativo WhatsApp Business da clínica, em Aparelhos conectados. A conexão não ativa automaticamente a IA.</p>}{typeof atual.qr==="string"&&atual.qr.startsWith("data:image/png;base64,")&&atual.estado!=="open"&&<div className={soft}><h3 className="font-semibold">Escaneie no celular da clínica</h3><img src={atual.qr} alt="QR Code para conectar WhatsApp da clínica" className="mt-3 w-64 max-w-full rounded-lg bg-white p-2"/><p className="mt-2 text-xs text-slate-600">Se expirar, gere um novo QR. Após escanear, atualize o status.</p></div>}</>}
+    {grupo==="whatsapp"&&(()=>{
+      const conectado=atual.estado==="open",conectando=atual.estado==="connecting",configurado=atual.configurado==="sim";
+      const estado=conectado?"Conectado":conectando?"Conectando":atual.estado==="close"?"Desconectado":atual.estado==="nao_configurado"?"Configuração pendente":"Conexão indisponível";
+      const qr=typeof atual.qr==="string"&&atual.qr.startsWith("data:image/png;base64,")&&!conectado?atual.qr:null;
+      const podeGerar=configurado&&(atual.estado==="close"||conectando);
+      const statusClass=conectado?"bg-emerald-50 text-[#006B4E]":conectando?"bg-amber-50 text-amber-800":"bg-slate-100 text-slate-600";
+      const card="overflow-hidden rounded-2xl border border-[#D6E7DF] bg-white shadow-sm";
+      const naoIdentificado=conectado?"Não informado pela conexão":atual.estado==="close"||conectando?"Não conectado":"Indisponível";
+      return <div className="space-y-4">
+        <p className="text-sm leading-6 text-slate-600">Conecte o WhatsApp da clínica ao M1M Saúde escaneando o QR Code pelo aplicativo no celular.</p>
+        <div className="grid gap-5 lg:grid-cols-[1.15fr_0.85fr]">
+          <section aria-label="QR Code de conexão" className={card}>
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5EBE8] px-5 py-4">
+              <div><h3 className="text-sm font-bold">QR Code de conexão</h3><p className="mt-1 text-xs text-slate-500">Abra o WhatsApp no celular e leia o código abaixo.</p></div>
+              <span role="status" className={"rounded-full px-3 py-1.5 text-xs font-semibold "+statusClass}>{estado}</span>
+            </div>
+            <div className="flex min-h-[310px] flex-col items-center justify-center px-5 py-8 text-center md:min-h-[370px]">
+              {conectado?<><div className="flex h-[72px] w-[72px] items-center justify-center rounded-2xl bg-[#EFF6F3] text-[#006B4E]"><svg className="h-9 w-9" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg></div><h4 className="mt-5 text-base font-bold">WhatsApp conectado</h4><p className="mt-2 max-w-sm text-sm leading-6 text-slate-600">A conexão foi estabelecida. A ativação do atendimento e da IA é uma etapa separada.</p></>:
+                qr?<><img src={qr} alt="QR Code para conectar WhatsApp da clínica" className="w-64 max-w-full rounded-xl border border-[#D6E7DF] bg-white p-3 shadow-sm"/><h4 className="mt-4 text-base font-semibold">Escaneie pelo WhatsApp</h4><p className="mt-2 max-w-sm text-sm leading-6 text-slate-600">Após a leitura, atualize o status. Se o código expirar, gere outro.</p><button type="button" disabled={ocupado||!podeGerar} className={botao+" mt-4"} onClick={()=>void salvar({acao:"gerar_qr"})}>Gerar novo QR Code</button></>:
+                <><div className="flex h-[72px] w-[72px] items-center justify-center rounded-2xl bg-[#EFF6F3] text-[#006B4E]"><svg className="h-8 w-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><rect x="3.5" y="3.5" width="6" height="6" rx=".6"/><rect x="14.5" y="3.5" width="6" height="6" rx=".6"/><rect x="3.5" y="14.5" width="6" height="6" rx=".6"/><path d="M14.5 14.5h3v3m3-3v6h-6v-3m3 3v-3" strokeLinecap="round" strokeLinejoin="round"/></svg></div><h4 className="mt-5 text-base font-bold">{podeGerar?"Gere o QR Code":configurado?"Conexão indisponível":"Conexão ainda não configurada"}</h4><p className="mt-2 max-w-sm text-sm leading-6 text-slate-600">{podeGerar?"Clique abaixo para preparar a conexão da clínica com o WhatsApp.":configurado?"Atualize o status para verificar a disponibilidade.":"A instância desta clínica precisa ser configurada pela M1M."}</p>{podeGerar&&<button type="button" disabled={ocupado} className={botao+" mt-6 shadow-sm"} onClick={()=>void salvar({acao:"gerar_qr"})}>{ocupado?"Preparando…":"Gerar QR Code"}</button>}</>}
+            </div>
+          </section>
+          <div className="space-y-5">
+            <section aria-label="Status da conexão" className={card+" p-5"}><h3 className="text-sm font-bold">Status da conexão</h3><dl className="mt-4 divide-y divide-[#E5EBE8] text-sm"><div className="flex flex-wrap items-center justify-between gap-2 py-3"><dt className="text-xs text-slate-500">Número conectado</dt><dd className="font-semibold text-[#073F37]">{naoIdentificado}</dd></div><div className="flex flex-wrap items-center justify-between gap-2 py-3"><dt className="text-xs text-slate-500">Nome do WhatsApp</dt><dd className="font-semibold text-[#073F37]">{naoIdentificado}</dd></div></dl><div className="mt-2 border-t border-[#E5EBE8] pt-3"><p className="text-xs text-slate-500">Instância individual</p><p className="mt-1 break-all text-xs font-medium">{String(atual.instancia||"Ainda não configurada")}</p></div><button type="button" disabled={ocupado} className="mt-4 rounded-lg border border-[#D6E7DF] bg-white px-3 py-2 text-xs font-semibold text-[#006B4E] hover:bg-[#F4F8F6] disabled:opacity-50" onClick={()=>void atualizarWhatsApp()}>Atualizar status</button></section>
+            <section aria-label="Como conectar" className={card+" p-5"}><h3 className="text-sm font-bold">Como conectar</h3><ol className="mt-3 list-decimal space-y-3 pl-5 text-sm leading-5 text-slate-600"><li>Abra o WhatsApp no celular da clínica.</li><li>Acesse Aparelhos conectados.</li><li>Toque em Conectar um aparelho.</li><li>Aponte a câmera para o QR Code.</li></ol></section>
+          </div>
+        </div>
+        <p className="text-xs leading-5 text-slate-600">O pareamento não ativa automaticamente o atendimento por WhatsApp ou a IA.</p>
+      </div>;
+    })()}
+
   </div>
 }

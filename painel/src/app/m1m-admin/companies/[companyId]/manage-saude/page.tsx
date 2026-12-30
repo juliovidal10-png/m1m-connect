@@ -315,7 +315,7 @@ export default function GerenciarSaudePage() {
               <section ref={detalheRef} tabIndex={-1} aria-labelledby="saude-secao-titulo" className="mt-6 scroll-mt-4 rounded-2xl border border-[#D6E7DF] bg-white p-6 outline-none">
                 <div className="flex flex-wrap items-center justify-between gap-4">
                   <h2 id="saude-secao-titulo" className="text-lg font-bold">
-                    {secoes[secao].titulo}
+                    {grupos[secao]==="whatsapp"?"Conectar WhatsApp":secoes[secao].titulo}
                   </h2>
                   <button type="button"
                     onClick={() => setSecao(null)}
