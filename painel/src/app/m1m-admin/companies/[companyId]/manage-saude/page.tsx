@@ -316,8 +316,8 @@ export default function GerenciarSaudePage() {
                   </h2>
                   <button type="button"
                     onClick={() => setSecao(null)}
-                    className="rounded-lg border px-3 py-2 text-sm">
-                    Voltar aos módulos
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#D6E7DF] bg-white px-3 py-1.5 text-[13px] font-semibold leading-5 text-[#073F37] transition-colors hover:border-[#006B4E]/50 hover:bg-[#F4F8F6] hover:text-[#006B4E] active:bg-[#D6E7DF] active:text-[#073F37] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#006B4E]">
+                    <span aria-hidden="true">{String.fromCharCode(8592)}</span> Voltar para configurações
                   </button>
                 </div>
 
