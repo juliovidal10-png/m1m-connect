@@ -2,7 +2,7 @@
 
 import FormularioConfiguracao from "./formulario-configuracao";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 
 type Empresa = {
@@ -61,6 +61,15 @@ export default function GerenciarSaudePage() {
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState("");
   const [secao, setSecao] = useState<number | null>(null);
+  const detalheRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (secao === null) return;
+    const detalhe = detalheRef.current;
+    if (!detalhe) return;
+    detalhe.focus({ preventScroll: true });
+    detalhe.scrollIntoView({ block: "start", behavior: "instant" });
+  }, [secao]);
 
   const [configuracao, setConfiguracao] =
     useState<{
@@ -226,7 +235,7 @@ export default function GerenciarSaudePage() {
   }, [companyId, empresa, secao]);
 
   return (
-    <main className="min-h-screen bg-[#F4F8F6] text-[#073F37]">
+    <main className="h-dvh min-h-0 overflow-y-auto bg-[#F4F8F6] text-[#073F37]">
       <header className="bg-[#073F37] px-6 py-5 text-white">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4">
           <div>
@@ -283,7 +292,7 @@ export default function GerenciarSaudePage() {
                   onClick={() =>
                     setSecao(secao === indice ? null : indice)
                   }
-                  className="rounded-2xl border border-[#D6E7DF] bg-white p-5 text-left transition hover:border-[#006B4E]"
+                  className="cursor-pointer rounded-2xl border border-[#D6E7DF] bg-white p-5 text-left transition hover:border-[#006B4E] aria-expanded:border-[#006B4E] aria-expanded:ring-1 aria-expanded:ring-[#006B4E]"
                 >
                   <h3 className="font-bold">{item.titulo}</h3>
                   <p className="mt-2 text-sm text-slate-600">
@@ -297,9 +306,9 @@ export default function GerenciarSaudePage() {
             </div>
 
             {secao !== null && (
-              <section className="mt-6 rounded-2xl border border-[#D6E7DF] bg-white p-6">
+              <section ref={detalheRef} tabIndex={-1} aria-labelledby="saude-secao-titulo" className="mt-6 scroll-mt-4 rounded-2xl border border-[#D6E7DF] bg-white p-6 outline-none">
                 <div className="flex items-center justify-between gap-4">
-                  <h2 className="text-lg font-bold">
+                  <h2 id="saude-secao-titulo" className="text-lg font-bold">
                     {secoes[secao].titulo}
                   </h2>
                   <button type="button"
