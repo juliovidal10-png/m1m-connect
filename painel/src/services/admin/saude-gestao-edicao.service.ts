@@ -39,13 +39,19 @@ export function validarEdicaoSaude(
   if (grupo === "usuarios") {
     if (!alteracoes || typeof alteracoes !== "object" || Array.isArray(alteracoes)) throw new Error("ALTERACOES_INVALIDAS");
     const entries=Object.entries(alteracoes), campo=entries[0]?.[0];
-    if(entries.length!==1||!["novo_usuario","editar_usuario","status_usuario"].includes(campo)||typeof entries[0][1]!=="string"||entries[0][1].length>1024)throw new Error("CAMPO_NAO_AUTORIZADO");
+    if(entries.length!==1||!["novo_usuario","editar_usuario","status_usuario"].includes(campo)||typeof entries[0][1]!=="string"||entries[0][1].length>2048)throw new Error("CAMPO_NAO_AUTORIZADO");
     let r: any; try{r=JSON.parse(entries[0][1])}catch{throw new Error("USUARIO_INVALIDO")}
     const ks=campo==="novo_usuario"?["nome","email","perfil"]:campo==="editar_usuario"?["id","nome","email"]:["id","ativo"];
-    if(!r||typeof r!=="object"||Array.isArray(r)||Object.keys(r).length!==ks.length||!ks.every(k=>Object.hasOwn(r,k)))throw new Error("USUARIO_INVALIDO");
+    const extras=campo==="status_usuario"?[]:campo==="novo_usuario"?["nome_exibicao","cargo","telefone","ativo"]:["nome_exibicao","cargo","telefone"];
+    if(!r||typeof r!=="object"||Array.isArray(r)||!ks.every(k=>Object.hasOwn(r,k))||Object.keys(r).some(k=>![...ks,...extras].includes(k)))throw new Error("USUARIO_INVALIDO");
     if(campo!=="novo_usuario"&&(!Number.isSafeInteger(r.id)||r.id<1))throw new Error("USUARIO_INVALIDO");
     if(campo==="status_usuario"){if(![0,1].includes(r.ativo))throw new Error("STATUS_INVALIDO");}
-    else if(typeof r.nome!=="string"||!r.nome||r.nome!==r.nome.trim()||[...r.nome].length>150||/[\x00-\x1f\x7f]/.test(r.nome)||typeof r.email!=="string"||r.email.length>254||r.email!==r.email.trim()||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(r.email)||(campo==="novo_usuario"&&!["admin","recepcao"].includes(r.perfil)))throw new Error("USUARIO_INVALIDO");
+    else {
+      if(typeof r.nome!=="string"||!r.nome||r.nome!==r.nome.trim()||[...r.nome].length>150||/[\x00-\x1f\x7f]/.test(r.nome)||typeof r.email!=="string"||r.email.length>254||r.email!==r.email.trim()||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(r.email)||(campo==="novo_usuario"&&!["admin","recepcao"].includes(r.perfil)))throw new Error("USUARIO_INVALIDO");
+      for(const [k,max] of [["nome_exibicao",120],["cargo",100]] as const)if(Object.hasOwn(r,k)&&(typeof r[k]!=="string"||[...r[k].trim()].length>max||/[\x00-\x1f\x7f]/.test(r[k])))throw new Error("DADOS_INVALIDOS");
+      if(Object.hasOwn(r,"telefone")){if(typeof r.telefone!=="string")throw new Error("TELEFONE_INVALIDO");normalizarTelefoneBR(r.telefone);}
+      if(Object.hasOwn(r,"ativo")&&![0,1].includes(r.ativo))throw new Error("STATUS_INVALIDO");
+    }
     return {[campo]:entries[0][1]};
   }
 
