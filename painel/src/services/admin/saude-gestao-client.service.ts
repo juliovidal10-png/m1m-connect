@@ -43,10 +43,29 @@ export function validarSaudeGestaoEndpoint(
   return url;
 }
 
+function exigirGravacaoInstanciaAutorizada(
+  url: URL,
+  instancia: string,
+  grupo: SaudeGestaoGrupo,
+): void {
+  const bruto = process.env.M1M_SAUDE_GESTAO_WRITE_BY_INSTANCE;
+  if (!bruto || bruto.length > 262144) throw new Error("GRAVACAO_INSTANCIA_DESABILITADA");
+  let mapa: unknown;
+  try { mapa = JSON.parse(bruto); } catch { throw new Error("GRAVACAO_INSTANCIA_DESABILITADA"); }
+  if (!mapa || typeof mapa !== "object" || Array.isArray(mapa) || !Object.hasOwn(mapa, instancia)) {
+    throw new Error("GRAVACAO_INSTANCIA_DESABILITADA");
+  }
+  const registro = (mapa as Record<string, unknown>)[instancia];
+  if (!registro || typeof registro !== "object" || Array.isArray(registro)) throw new Error("GRAVACAO_INSTANCIA_DESABILITADA");
+  const { hostname, grupos } = registro as Record<string, unknown>;
+  if (Object.keys(registro).length !== 2 || hostname !== url.hostname || !Array.isArray(grupos) ||
+      grupos.some(g => g !== "clinica" && g !== "assistente") || !grupos.includes(grupo)) {
+    throw new Error("GRAVACAO_INSTANCIA_DESABILITADA");
+  }
+}
 function obterBasicInstanciaProtegida(
   url: URL,
   instancia: string,
-  gravacao: boolean,
 ): Record<string, string> {
   const bruto = process.env.M1M_SAUDE_GESTAO_BASIC_BY_INSTANCE;
   if (!bruto) return {};
@@ -83,7 +102,7 @@ function obterBasicInstanciaProtegida(
   ) {
     throw new Error("BASIC_INSTANCIA_INVALIDA");
   }
-  if (gravacao) throw new Error("GRAVACAO_INSTANCIA_PROTEGIDA_DESABILITADA");
+
 
   return {
     Authorization: "Basic " + Buffer.from(
@@ -107,6 +126,10 @@ async function executarSaudeGestao(
   const url = validarSaudeGestaoEndpoint(
     destino.endpoint,
   );
+
+  if (alteracoes !== undefined) {
+    exigirGravacaoInstanciaAutorizada(url, destino.instancia, grupo);
+  }
 
   const req = alteracoes === undefined
     ? prepararSaudeGestaoLeitura(
@@ -165,7 +188,7 @@ async function executarSaudeGestao(
       obterBasicInstanciaProtegida(
         url,
         destino.instancia,
-        alteracoes !== undefined,
+
       ),
     );
   }
