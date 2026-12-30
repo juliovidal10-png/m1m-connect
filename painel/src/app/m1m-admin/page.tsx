@@ -3038,7 +3038,7 @@ setCreatingCompany(
                               type="button"
                               onClick={() => {
                                 window.location.href =
-                                  `/m1m-admin/companies/${company.id}/manage`;
+                                  `/m1m-admin/companies/${company.id}/manage-saude`;
                               }}
                               className="h-10 rounded-xl bg-[#006B4E] px-4 text-xs font-bold text-white transition hover:bg-[#073F37]"
                             >

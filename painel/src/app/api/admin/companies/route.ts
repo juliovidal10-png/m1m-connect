@@ -1,3 +1,5 @@
+import { adminCompanyProvisioningService } from "@/services/admin/admin-company-provisioning.service";
+import { continuarProvisionamentoSaude } from "@/services/admin/saude-provisioning-workflow.service";
 import { buildAdminCompanyScope } from "@/services/admin/admin-company-scope.service";
 import {
   NextRequest,
@@ -540,12 +542,115 @@ export async function POST(
     );
 
     if (target === "M1M_SAUDE") {
-      return NextResponse.json(
-        {
-          error: "Cadastro Saude aguardando integracao operacional.",
-        },
-        { status: 503 },
-      );
+      const responderSaude = (dados: object, status: number) =>
+        NextResponse.json(dados, {
+          status,
+          headers: { "Cache-Control": "no-store" },
+        });
+
+      if (
+        environment !== "M1M_CONNECT" ||
+        request.headers.get("origin") !==
+          "https://painel.m1mconnect.com.br" ||
+        request.headers.has("authorization") ||
+        request.headers.has("x-m1m-admin-key") ||
+        !request.cookies.get("m1m_admin_session")?.value
+      ) {
+        return responderSaude(
+          { error: "REQUISICAO_NAO_AUTORIZADA" },
+          403,
+        );
+      }
+
+      if (
+        process.env.M1M_SAUDE_CADASTRO_ENABLED !== "true"
+      ) {
+        return responderSaude(
+          { error: "CADASTRO_SAUDE_DESABILITADO" },
+          503,
+        );
+      }
+
+      if (body.action === "continuar-provisionamento") {
+        try {
+          const provisioning =
+            await continuarProvisionamentoSaude(
+              body.companyId,
+            );
+
+          return responderSaude({
+            success: true,
+            firstAccess: null,
+            provisioning,
+          }, 200);
+        } catch {
+          return responderSaude(
+            { error: "PROVISIONAMENTO_NAO_CONFIRMADO" },
+            409,
+          );
+        }
+      }
+
+      if (
+        body.action !== undefined ||
+        typeof body.companyName !== "string" ||
+        typeof body.adminName !== "string" ||
+        typeof body.adminEmail !== "string"
+      ) {
+        return responderSaude(
+          { error: "DADOS_INVALIDOS" },
+          400,
+        );
+      }
+
+      const camposOpcionais = [
+        "slug", "segment", "companyEmail",
+        "companyPhone", "companyCity", "companyState",
+        "adminDisplayName", "adminPhone",
+      ];
+
+      if (
+        camposOpcionais.some((campo) =>
+          body[campo] != null &&
+          typeof body[campo] !== "string"
+        )
+      ) {
+        return responderSaude(
+          { error: "DADOS_INVALIDOS" },
+          400,
+        );
+      }
+
+      try {
+        const result =
+          await adminCompanyProvisioningService.provisionCompany({
+            companyName: body.companyName,
+            productCode: "SAUDE",
+            slug: body.slug ?? undefined,
+            segment: body.segment,
+            companyEmail: body.companyEmail,
+            companyPhone: body.companyPhone,
+            companyCity: body.companyCity,
+            companyState: body.companyState,
+            adminName: body.adminName,
+            adminDisplayName: body.adminDisplayName,
+            adminEmail: body.adminEmail,
+            adminPhone: body.adminPhone,
+          });
+
+        return responderSaude({
+          success: true,
+          company: result.company,
+          admin: result.admin,
+          firstAccess: null,
+          provisioning: result.provisioning,
+        }, 201);
+      } catch {
+        return responderSaude(
+          { error: "CADASTRO_SAUDE_NAO_CONFIRMADO" },
+          409,
+        );
+      }
     }
 
 
@@ -646,6 +751,13 @@ export async function PATCH(
     return NextResponse.json(
       { error: "Ambiente nao autorizado." },
       { status: 401 },
+    );
+  }
+
+  if (scopeEnvironment === "M1M_CONNECT") {
+    return NextResponse.json(
+      { error: "Primeiro acesso Saude depende da conclusao da implantacao operacional." },
+      { status: 409 },
     );
   }
 

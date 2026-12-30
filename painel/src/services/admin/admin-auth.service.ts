@@ -184,7 +184,8 @@ export const adminAuthService = {
 
       if (
         boundaryPath !== "/api/admin/session" &&
-        boundaryPath !== "/api/admin/companies"
+        boundaryPath !== "/api/admin/companies" &&
+        boundaryPath !== "/api/admin/saude/gestao"
       ) {
         return false;
       }

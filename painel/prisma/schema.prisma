@@ -185,6 +185,9 @@ model M1MCompanyProduct {
   active             Boolean                      @default(true)
   provisioningStatus M1MProductProvisioningStatus @default(PENDING)
   provisionedAt      DateTime?
+  operationalInstanceId String? @unique
+  operationalUrl        String? @unique
+  provisioningRequestId String? @unique
   createdAt          DateTime                     @default(now())
   updatedAt          DateTime                     @updatedAt
 

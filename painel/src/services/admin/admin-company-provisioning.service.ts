@@ -4,18 +4,12 @@ import {
   M1MUserRole,
 } from "@/generated/prisma/enums";
 import { prisma } from "@/lib/prisma";
-import {
-  accessTokenService,
-} from "@/services/auth/access-token.service";
+import { randomUUID } from "node:crypto";
 
 const TRIAL_DURATION_MS =
   7 * 24 * 60 * 60 * 1000;
 
-const FIRST_ACCESS_PURPOSE =
-  "FIRST_ACCESS";
 
-const FIRST_ACCESS_TTL_MINUTES =
-  24 * 60;
 
 export type ProvisionCompanyInput = {
   companyName: string;
@@ -211,8 +205,9 @@ export const adminCompanyProvisioningService = {
           TRIAL_DURATION_MS,
       );
 
-    const result =
-      await prisma.$transaction(
+    const provisioningRequestId = randomUUID();
+
+    const result = await prisma.$transaction(
         async (transaction) => {
           const product =
             await transaction.m1MProduct.upsert({
@@ -321,8 +316,8 @@ export const adminCompanyProvisioningService = {
                   product.id,
                 active:
                   true,
-                provisioningStatus:
-                  M1MProductProvisioningStatus.PENDING,
+                provisioningStatus: M1MProductProvisioningStatus.PENDING,
+                provisioningRequestId,
                 provisionedAt:
                   null,
               },
@@ -337,12 +332,7 @@ export const adminCompanyProvisioningService = {
         },
       );
 
-    const firstAccess =
-      await accessTokenService.createToken(
-        result.admin.id,
-        FIRST_ACCESS_PURPOSE,
-        FIRST_ACCESS_TTL_MINUTES,
-      );
+
 
     return {
       company: {
@@ -399,7 +389,12 @@ export const adminCompanyProvisioningService = {
         createdAt:
           result.admin.createdAt,
       },
-      firstAccess,
+      firstAccess: null,
+      provisioning: {
+        status: "PENDING" as const,
+        requestId: provisioningRequestId,
+        companyProductId: result.companyProduct.id,
+      },
     };
   },
 };
