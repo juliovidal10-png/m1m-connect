@@ -62,13 +62,15 @@ export default function GerenciarSaudePage() {
   const [erro, setErro] = useState("");
   const [secao, setSecao] = useState<number | null>(null);
   const detalheRef = useRef<HTMLElement>(null);
+  const telaRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
+    telaRef.current?.scrollTo({ top: 0, behavior: "instant" });
     if (secao === null) return;
     const detalhe = detalheRef.current;
     if (!detalhe) return;
     detalhe.focus({ preventScroll: true });
-    detalhe.scrollIntoView({ block: "start", behavior: "instant" });
+
   }, [secao]);
 
   const [configuracao, setConfiguracao] =
@@ -235,7 +237,7 @@ export default function GerenciarSaudePage() {
   }, [companyId, empresa, secao]);
 
   return (
-    <main className="h-dvh min-h-0 overflow-y-auto bg-[#F4F8F6] text-[#073F37]">
+    <main ref={telaRef} className="h-dvh min-h-0 overflow-y-auto bg-[#F4F8F6] text-[#073F37]">
       <header className="bg-[#073F37] px-6 py-5 text-white">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4">
           <div>
@@ -283,16 +285,17 @@ export default function GerenciarSaudePage() {
 
             {empresa.operacionalDisponivel ? (
               <>
-            <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {secao === null ? (
+            <div className="mt-6 grid gap-4 md:grid-cols-2">
               {secoes.map((item, indice) => (
                 <button
                   type="button"
                   key={item.titulo}
                   aria-expanded={secao === indice}
                   onClick={() =>
-                    setSecao(secao === indice ? null : indice)
+                    setSecao(indice)
                   }
-                  className="cursor-pointer rounded-2xl border border-[#D6E7DF] bg-white p-5 text-left transition hover:border-[#006B4E] aria-expanded:border-[#006B4E] aria-expanded:ring-1 aria-expanded:ring-[#006B4E]"
+                  className="cursor-pointer rounded-2xl border border-[#D6E7DF] bg-white p-5 text-left transition hover:border-[#006B4E] focus-visible:ring-2 focus-visible:ring-[#006B4E]"
                 >
                   <h3 className="font-bold">{item.titulo}</h3>
                   <p className="mt-2 text-sm text-slate-600">
@@ -305,16 +308,16 @@ export default function GerenciarSaudePage() {
               ))}
             </div>
 
-            {secao !== null && (
+            ) : (
               <section ref={detalheRef} tabIndex={-1} aria-labelledby="saude-secao-titulo" className="mt-6 scroll-mt-4 rounded-2xl border border-[#D6E7DF] bg-white p-6 outline-none">
-                <div className="flex items-center justify-between gap-4">
+                <div className="flex flex-wrap items-center justify-between gap-4">
                   <h2 id="saude-secao-titulo" className="text-lg font-bold">
                     {secoes[secao].titulo}
                   </h2>
                   <button type="button"
                     onClick={() => setSecao(null)}
                     className="rounded-lg border px-3 py-2 text-sm">
-                    Fechar
+                    Voltar aos módulos
                   </button>
                 </div>
 
