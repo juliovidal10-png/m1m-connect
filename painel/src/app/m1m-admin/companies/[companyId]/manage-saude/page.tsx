@@ -18,6 +18,7 @@ type Empresa = {
   pagamentosDisponivel?: boolean;
   convitesDisponivel?: boolean;
   linkEntrada?: string;
+  linkMicrosite?: string;
 };
 
 const secoes = [
@@ -293,6 +294,15 @@ export default function GerenciarSaudePage() {
 
             {empresa.operacionalDisponivel ? (
               <>
+            {secao===null&&(empresa.linkMicrosite==="https://app.m1mconnect.com.br/saude/clinicor/microsite/"||empresa.linkEntrada==="https://app.m1mconnect.com.br/saude/clinicor")&&<section aria-label="Acessos da clínica" className="mt-6 rounded-2xl border border-[#D6E7DF] bg-white p-5">
+              <h3 className="font-bold">Acessos da clínica</h3>
+              <p className="mt-1 text-sm text-slate-600">Páginas existentes da clínica, pelo endereço M1M Connect.</p>
+              <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                {empresa.linkMicrosite==="https://app.m1mconnect.com.br/saude/clinicor/microsite/"&&<a className="rounded-xl border border-[#D6E7DF] px-4 py-3 text-sm font-semibold text-[#006B4E] hover:bg-[#EFF6F3]" href={empresa.linkMicrosite} target="_blank" rel="noopener noreferrer">Abrir microsite <span className="block mt-1 text-xs font-normal text-slate-600">Acesso público dos pacientes</span></a>}
+                {empresa.linkEntrada==="https://app.m1mconnect.com.br/saude/clinicor"&&<a className="rounded-xl border border-[#D6E7DF] px-4 py-3 text-sm font-semibold text-[#006B4E] hover:bg-[#EFF6F3]" href={empresa.linkEntrada} target="_blank" rel="noopener noreferrer">Abrir login da equipe <span className="block mt-1 text-xs font-normal text-slate-600">Administrador e recepção: permissões individuais</span></a>}
+              </div>
+              {empresa.convitesDisponivel===true&&<button type="button" className="mt-4 text-sm font-semibold text-[#006B4E] hover:underline" onClick={()=>setSecao(4)}>Gerenciar convites de administrador e recepção</button>}
+            </section>}
             {secao === null ? (
             <div className="mt-6 grid gap-4 md:grid-cols-2">
               {secoes.map((item, indice) => indice===7 && empresa.pagamentosDisponivel!==true ? null : (

@@ -1,5 +1,5 @@
 import "server-only";
-import { linkEntradaSaude } from "./saude-convites-portal.service";
+import { linkEntradaSaude, linkMicrositeSaude, micrositePortalDisponivel } from "./saude-convites-portal.service";
 
 import { prisma } from "@/lib/prisma";
 
@@ -215,6 +215,7 @@ export async function consultarEstadoComercialSaude(
   let operacionalDisponivel = false;
   let pagamentosDisponivel = false;
   let convitesDisponivel = false;
+  let micrositePortal = false;
 
   if (registro.provisioningStatus === "READY") {
     try {
@@ -222,6 +223,7 @@ export async function consultarEstadoComercialSaude(
       operacionalDisponivel = true;
       pagamentosDisponivel = pagamentosSaudeDisponiveis(vinculo.endpoint,vinculo.instancia);
       convitesDisponivel = convitesSaudeDisponiveis(vinculo.endpoint,vinculo.instancia,companyId);
+      micrositePortal=micrositePortalDisponivel(vinculo.endpoint,vinculo.instancia,companyId);
     } catch {
       // Incomplete READY must never enable operational forms.
     }
@@ -236,5 +238,6 @@ export async function consultarEstadoComercialSaude(
     pagamentosDisponivel,
     convitesDisponivel,
     ...(convitesDisponivel?{linkEntrada:linkEntradaSaude()}:{}),
+    ...(micrositePortal?{linkMicrosite:linkMicrositeSaude()}:{}),
   };
 }
