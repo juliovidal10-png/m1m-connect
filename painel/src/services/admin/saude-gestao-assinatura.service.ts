@@ -13,10 +13,11 @@ export type SaudeGestaoGrupo =
   | "profissionais"
   | "horarios"
   | "usuarios"
-  | "whatsapp";
+  | "whatsapp"
+  | "pagamentos";
 
 export function isSaudeGestaoGrupo(g: unknown): g is SaudeGestaoGrupo {
-  return typeof g === "string" && ["clinica","microsite","profissionais","horarios","usuarios","assistente","whatsapp"].includes(g);
+  return typeof g === "string" && ["clinica","microsite","profissionais","horarios","usuarios","assistente","whatsapp","pagamentos"].includes(g);
 }
 
 export type SaudeGestaoLeitura = {

@@ -1,4 +1,5 @@
 import "server-only";
+import { validarPagamentos } from "@/lib/saude-pagamentos";
 
 import {
   prepararSaudeGestaoLeitura,
@@ -64,6 +65,10 @@ function exigirGravacaoInstanciaAutorizada(
     throw new Error("GRAVACAO_INSTANCIA_DESABILITADA");
   }
 }
+export function pagamentosSaudeDisponiveis(endpoint: string, instancia: string): boolean {
+  if(process.env.M1M_SAUDE_GESTAO_ENABLED!=="true"||process.env.M1M_SAUDE_GESTAO_WRITE_ENABLED!=="true")return false;
+  try { exigirGravacaoInstanciaAutorizada(validarSaudeGestaoEndpoint(endpoint),instancia,"pagamentos");return true; } catch { return false; }
+}
 function obterBasicInstanciaProtegida(
   url: URL,
   instancia: string,
@@ -128,6 +133,7 @@ async function executarSaudeGestao(
     destino.endpoint,
   );
 
+  if (grupo === "pagamentos" && !pagamentosSaudeDisponiveis(destino.endpoint,destino.instancia)) throw new Error("GRAVACAO_INSTANCIA_DESABILITADA");
   if (alteracoes !== undefined) {
     if (!isSaudeGrupoEditavel(grupo)) throw new Error("GRUPO_NAO_AUTORIZADO");
     exigirGravacaoInstanciaAutorizada(url, destino.instancia, grupo);
@@ -278,11 +284,17 @@ async function executarSaudeGestao(
     : grupo === "microsite" ? ["nome","slogan","telefone","whatsapp","email","endereco","localizacao_url","logo","foto","cor_principal","cor_secundaria","cor_suave"]
     : grupo === "profissionais" ? ["registros","registro"]
     : grupo === "horarios" ? ["semana","resumo","disponibilidades","profissionais","disponibilidade"]
+    : grupo === "pagamentos" ? ["configuracao"]
     : grupo === "usuarios" ? (alteracoes ? ["registros",Object.keys(alteracoes)[0]] : ["registros"])
     : (alteracoes ? ["instancia","estado","configurado","acao","qr"] : ["instancia","estado","configurado"]);
 
 
   const campos = Object.keys(resultado.dados);
+  // Hosts de Saúde já implantados podem ainda usar o contrato anterior.
+  // Aceitar apenas o par novo completo, sem relaxar a validação dos demais campos.
+  if (grupo === "clinica" && (campos.includes("site") || campos.includes("instagram"))) {
+    permitidos.push("site", "instagram");
+  }
 
   if (
     campos.length !== permitidos.length ||
@@ -327,6 +339,7 @@ async function executarSaudeGestao(
     }
   }
 
+  if(grupo==="pagamentos")validarPagamentos(resultado.dados.configuracao);
   if(grupo==="whatsapp"&&alteracoes){
     const qr=resultado.dados.qr;
     if(typeof qr!=="string"||(qr!==""&&(!/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(qr)||qr.length>60000)))throw new Error("QR_INVALIDO");

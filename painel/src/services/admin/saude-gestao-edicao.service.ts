@@ -1,5 +1,6 @@
 import { normalizarTelefoneBR } from "../../lib/m1m-formatacao-br";
 import "server-only";
+import { validarPagamentos } from "@/lib/saude-pagamentos";
 
 import { randomBytes } from "node:crypto";
 
@@ -8,10 +9,10 @@ import {
 } from "@/services/admin/saude-gestao-assinatura.service";
 
 export type SaudeGrupoEditavel =
-  "clinica" | "assistente" | "horarios" | "profissionais" | "microsite" | "usuarios" | "whatsapp";
+  "clinica" | "assistente" | "horarios" | "profissionais" | "microsite" | "usuarios" | "whatsapp" | "pagamentos";
 
 export function isSaudeGrupoEditavel(g: unknown): g is SaudeGrupoEditavel {
-  return typeof g === "string" && ["clinica","assistente","horarios","profissionais","microsite","usuarios","whatsapp"].includes(g);
+  return typeof g === "string" && ["clinica","assistente","horarios","profissionais","microsite","usuarios","whatsapp","pagamentos"].includes(g);
 }
 
 const limites = {
@@ -21,6 +22,8 @@ const limites = {
     email: 254,
     endereco: 250,
     localizacao_url: 2048,
+    site: 2048,
+    instagram: 2048,
   },
   assistente: {
     nome: 100,
@@ -35,6 +38,11 @@ export function validarEdicaoSaude(
   alteracoes: unknown,
 ): Record<string, string> {
 
+
+  if (grupo === "pagamentos") {
+    if (!alteracoes || typeof alteracoes !== "object" || Array.isArray(alteracoes) || Object.keys(alteracoes).length!==1 || !Object.hasOwn(alteracoes,"configuracao")) throw Error("PAGAMENTOS_INVALIDOS");
+    return {configuracao:JSON.stringify(validarPagamentos((alteracoes as Record<string,unknown>).configuracao))};
+  }
 
   if (grupo === "usuarios") {
     if (!alteracoes || typeof alteracoes !== "object" || Array.isArray(alteracoes)) throw new Error("ALTERACOES_INVALIDAS");
@@ -158,7 +166,9 @@ function validarCamposSaudeBR(
           whatsapp: 15,
           email: 254,
           endereco: 250,
-          localizacao_url: 2048
+          localizacao_url: 2048,
+          site: 2048,
+          instagram: 2048
         }
       : grupo === "assistente"
       ? {
@@ -229,10 +239,22 @@ function validarCamposSaudeBR(
       throw new Error("LOCALIZACAO_INVALIDA");
     }
 
+    if (["site","instagram"].includes(campo) && valor && !canalOficialSaudeValido(campo,valor)) throw new Error("CANAL_OFICIAL_INVALIDO");
     resultado[campo] = valor;
   }
 
   return resultado;
+}
+
+export function canalOficialSaudeValido(campo: string, valor: string): boolean {
+  if(valor==="")return true;
+  if(valor.length>2048||!/^[\x21-\x7E]+$/.test(valor)||valor.includes("\\")||!/^https:\/\/[A-Za-z0-9.-]+(?:\/[^?#]*)?$/i.test(valor))return false;
+  try {
+    const u=new URL(valor), h=u.hostname.toLowerCase();
+    if(u.protocol!=="https:"||u.username||u.password||u.port||u.search||u.hash||! /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(h))return false;
+    if(campo==="instagram")return ["instagram.com","www.instagram.com"].includes(h)&&/^\/[A-Za-z0-9._]{1,30}\/?$/.test(u.pathname)&&!["accounts","explore","direct","reel","reels","p","stories"].includes(u.pathname.split("/")[1].toLowerCase());
+    return campo==="site";
+  }catch{return false}
 }
 
 function localizacaoSaudeValida(valor: string): boolean {

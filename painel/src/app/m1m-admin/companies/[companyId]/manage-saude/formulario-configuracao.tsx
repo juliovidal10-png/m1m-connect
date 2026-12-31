@@ -23,6 +23,8 @@ const campos: Record<Grupo, Campo[]> = {
     { chave: "whatsapp", rotulo: "WhatsApp", limite: 15 },
     { chave: "email", rotulo: "E-mail", limite: 254 },
     { chave: "endereco", rotulo: "Endereço", limite: 250 },
+    { chave: "site", rotulo: "Site", limite: 2048 },
+    { chave: "instagram", rotulo: "Instagram", limite: 2048 },
     { chave: "localizacao_url", rotulo: "Localização", limite: 2048 },
     { chave: "horarios", rotulo: "Horário de funcionamento" },
   ],
@@ -34,12 +36,16 @@ const campos: Record<Grupo, Campo[]> = {
   ],
 };
 
+function camposAtivos(grupo: Grupo, dados: Record<string,unknown>): Campo[] {
+  return campos[grupo].filter(c => !["site","instagram"].includes(c.chave) || typeof dados[c.chave] === "string");
+}
+
 function extrair(
   grupo: Grupo,
   dados: Record<string, unknown>,
 ): Record<string, string> {
   return Object.fromEntries(
-    campos[grupo].map(({ chave }) => [
+    camposAtivos(grupo,dados).map(({ chave }) => [
       chave,
       typeof dados[chave] === "string"
         ? dados[chave] : "",
@@ -75,7 +81,7 @@ export default function FormularioConfiguracao({
   }, []);
 
   const alteracoes = Object.fromEntries(
-    campos[grupo]
+    camposAtivos(grupo,dados)
       .filter(campo =>
         campo.limite !== undefined &&
         valores[campo.chave].trim() !==
@@ -183,7 +189,7 @@ export default function FormularioConfiguracao({
         throw new Error("RESPOSTA_DIVERGENTE");
       }
 
-      for (const campo of campos[grupo]) {
+      for (const campo of camposAtivos(grupo,dados)) {
         if (
           typeof retorno.dados[campo.chave] !== "string"
         ) {
@@ -231,7 +237,7 @@ export default function FormularioConfiguracao({
     const grupos = [
       { titulo: "Identificação", chaves: ["nome","slogan"] },
       { titulo: "Localização", chaves: ["endereco","localizacao_url"] },
-      { titulo: "Contatos", chaves: ["telefone","whatsapp","email"] },
+      { titulo: "Contatos", chaves: ["telefone","whatsapp","email","site","instagram"].filter(k=>Object.hasOwn(valores,k)) },
       { titulo: "Horário de funcionamento", chaves: ["horarios"] },
     ];
     return (
@@ -244,17 +250,18 @@ export default function FormularioConfiguracao({
         <div className="space-y-7 p-5 sm:p-6">
           {grupos.map(({titulo,chaves})=>(
             <section key={titulo} aria-label={titulo} className="space-y-4 border-b border-[#E5EBE8] pb-6 last:border-0 last:pb-0">
-              <h4 className="text-sm font-bold text-[#073F37]">{titulo}</h4>
+              {chaves[0]!=="horarios"&&<h4 className="text-sm font-bold text-[#073F37]">{titulo}</h4>}
               <div className="grid gap-4 md:grid-cols-2">
                 {chaves.map(chave=>{
                   const c=campos.clinica.find(x=>x.chave===chave)!;
-                  const tel=chave==="telefone"||chave==="whatsapp", readonly=c.limite===undefined, wide=["endereco","localizacao_url","email","horarios"].includes(chave);
+                  const tel=chave==="telefone"||chave==="whatsapp", readonly=c.limite===undefined, wide=["endereco","localizacao_url","instagram","horarios"].includes(chave)||(chave==="email"&&!Object.hasOwn(valores,"site"));
                   return <label key={chave} className={"block min-w-0 "+(wide?"md:col-span-2":"")}>
                     <span className="text-sm font-semibold">{chave==="localizacao_url"?"Link da localização (Google Maps)":c.rotulo}</span>
-                    <input type={tel?"tel":chave==="email"?"email":chave==="localizacao_url"?"url":"text"} inputMode={tel?"tel":undefined} autoComplete="off" readOnly={readonly} disabled={salvando||incerto} maxLength={c.limite}
-                      value={valores[chave]} placeholder={tel?(chave==="whatsapp"?"(00) 90000-0000":"(00) 0000-0000"):undefined}
+                    <input type={tel?"tel":chave==="email"?"email":["localizacao_url","site","instagram"].includes(chave)?"url":"text"} inputMode={tel?"tel":undefined} autoComplete="off" readOnly={readonly} disabled={salvando||incerto} maxLength={c.limite}
+                      value={valores[chave]} placeholder={tel?(chave==="whatsapp"?"(00) 90000-0000":"(00) 0000-0000"):chave==="site"?"https://www.clinica.com.br":chave==="instagram"?"https://www.instagram.com/clinica/":undefined}
                       onChange={e=>{const valor=tel?mascaraTelefoneBR(e.target.value,chave==="whatsapp"?"whatsapp":"telefone"):e.target.value;setValores(a=>({...a,[chave]:valor}));setSucesso("");setErro("");}}
                       className={"mt-2 w-full rounded-lg border p-3 text-sm "+(readonly?"border-slate-200 bg-slate-50":"border-[#D6E7DF] bg-white")} />
+                    {["site","instagram"].includes(chave)&&<span className="mt-1 block text-xs text-slate-500">Opcional. Informe o link oficial HTTPS.</span>}
                     {readonly&&<span className="mt-1 block text-xs text-slate-500">{chave==="horarios"?"Edite em Horários e disponibilidades.":"Gerenciado pela administração da plataforma."}</span>}
                   </label>
                 })}

@@ -8,6 +8,7 @@ import {
 
 import {
   validarSaudeGestaoEndpoint,
+  pagamentosSaudeDisponiveis,
 } from "./saude-gestao-client.service";
 
 export type SaudeVinculoRegistro = {
@@ -210,11 +211,13 @@ export async function consultarEstadoComercialSaude(
   }
 
   let operacionalDisponivel = false;
+  let pagamentosDisponivel = false;
 
   if (registro.provisioningStatus === "READY") {
     try {
-      validarSaudeVinculo(companyId, registro);
+      const vinculo = validarSaudeVinculo(companyId, registro);
       operacionalDisponivel = true;
+      pagamentosDisponivel = pagamentosSaudeDisponiveis(vinculo.endpoint,vinculo.instancia);
     } catch {
       // Incomplete READY must never enable operational forms.
     }
@@ -226,5 +229,6 @@ export async function consultarEstadoComercialSaude(
     productCode: "SAUDE" as const,
     provisioningStatus: registro.provisioningStatus,
     operacionalDisponivel,
+    pagamentosDisponivel,
   };
 }

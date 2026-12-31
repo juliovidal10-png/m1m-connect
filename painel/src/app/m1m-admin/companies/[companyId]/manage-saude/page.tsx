@@ -1,9 +1,10 @@
 "use client";
 
+import Pagamentos from "./pagamentos";
 import FormularioConfiguracao from "./formulario-configuracao";
 import ModulosOperacionais from "./modulos-operacionais";
 import type { SaudeGestaoGrupo } from "@/services/admin/saude-gestao-assinatura.service";
-const grupos: SaudeGestaoGrupo[] = ["clinica","microsite","profissionais","horarios","usuarios","assistente","whatsapp"];
+const grupos: SaudeGestaoGrupo[] = ["clinica","microsite","profissionais","horarios","usuarios","assistente","whatsapp","pagamentos"];
 
 import { useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
@@ -14,6 +15,7 @@ type Empresa = {
   productCode: "SAUDE";
   provisioningStatus: string;
   operacionalDisponivel: boolean;
+  pagamentosDisponivel?: boolean;
 };
 
 const secoes = [
@@ -52,6 +54,7 @@ const secoes = [
     descricao: "Configuração da instância individual.",
     campos: ["Instância", "Conexão", "Modo de atendimento"],
   },
+  {titulo:"Pagamentos",descricao:"Formas aceitas, dados bancários e orientações financeiras.",campos:["Formas aceitas","Dados PIX","Dados bancários"]},
 ];
 
 export default function GerenciarSaudePage() {
@@ -290,7 +293,7 @@ export default function GerenciarSaudePage() {
               <>
             {secao === null ? (
             <div className="mt-6 grid gap-4 md:grid-cols-2">
-              {secoes.map((item, indice) => (
+              {secoes.map((item, indice) => indice===7 && empresa.pagamentosDisponivel!==true ? null : (
                 <button
                   type="button"
                   key={item.titulo}
@@ -341,6 +344,7 @@ export default function GerenciarSaudePage() {
 
                     {!configCarregando && !configErro && configuracao && configuracao.companyId === companyId && configuracao.grupo === grupos[secao] && (
                       secao === 0 || secao === 5 ? <FormularioConfiguracao key={companyId+":"+secao} companyId={companyId} grupo={secao===0?"clinica":"assistente"} dados={configuracao.dados}/> :
+                      secao === 7 ? <Pagamentos key={companyId+":"+secao} companyId={companyId} dados={configuracao.dados}/> :
                       <ModulosOperacionais key={companyId+":"+secao} companyId={companyId} grupo={grupos[secao]} dados={configuracao.dados} onClinica={()=>setSecao(0)}/>
                     )}
                   </div>
