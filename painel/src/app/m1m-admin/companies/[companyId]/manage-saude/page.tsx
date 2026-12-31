@@ -16,6 +16,8 @@ type Empresa = {
   provisioningStatus: string;
   operacionalDisponivel: boolean;
   pagamentosDisponivel?: boolean;
+  convitesDisponivel?: boolean;
+  linkEntrada?: string;
 };
 
 const secoes = [
@@ -345,7 +347,7 @@ export default function GerenciarSaudePage() {
                     {!configCarregando && !configErro && configuracao && configuracao.companyId === companyId && configuracao.grupo === grupos[secao] && (
                       secao === 0 || secao === 5 ? <FormularioConfiguracao key={companyId+":"+secao} companyId={companyId} grupo={secao===0?"clinica":"assistente"} dados={configuracao.dados}/> :
                       secao === 7 ? <Pagamentos key={companyId+":"+secao} companyId={companyId} dados={configuracao.dados}/> :
-                      <ModulosOperacionais key={companyId+":"+secao} companyId={companyId} grupo={grupos[secao]} dados={configuracao.dados} onClinica={()=>setSecao(0)}/>
+                      <ModulosOperacionais key={companyId+":"+secao} companyId={companyId} grupo={grupos[secao]} dados={configuracao.dados} onClinica={()=>setSecao(0)} convitesDisponivel={empresa.convitesDisponivel===true} linkEntrada={empresa.linkEntrada}/>
                     )}
                   </div>
                 )}

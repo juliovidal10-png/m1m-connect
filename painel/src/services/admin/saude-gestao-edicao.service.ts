@@ -9,10 +9,10 @@ import {
 } from "@/services/admin/saude-gestao-assinatura.service";
 
 export type SaudeGrupoEditavel =
-  "clinica" | "assistente" | "horarios" | "profissionais" | "microsite" | "usuarios" | "whatsapp" | "pagamentos";
+  "clinica" | "assistente" | "horarios" | "profissionais" | "microsite" | "usuarios" | "whatsapp" | "pagamentos" | "convites";
 
 export function isSaudeGrupoEditavel(g: unknown): g is SaudeGrupoEditavel {
-  return typeof g === "string" && ["clinica","assistente","horarios","profissionais","microsite","usuarios","whatsapp","pagamentos"].includes(g);
+  return typeof g === "string" && ["clinica","assistente","horarios","profissionais","microsite","usuarios","whatsapp","pagamentos","convites"].includes(g);
 }
 
 const limites = {
@@ -44,6 +44,12 @@ export function validarEdicaoSaude(
     return {configuracao:JSON.stringify(validarPagamentos((alteracoes as Record<string,unknown>).configuracao))};
   }
 
+  if (grupo === "convites") {
+    if(!alteracoes || typeof alteracoes!=="object" || Array.isArray(alteracoes) || Object.keys(alteracoes).join(",")!=="usuario_id")throw new Error("CONVITE_INVALIDO");
+    const id=(alteracoes as Record<string,unknown>).usuario_id;
+    if(typeof id!=="string"||!/^[1-9][0-9]{0,8}$/.test(id))throw new Error("CONVITE_INVALIDO");
+    return {usuario_id:id};
+  }
   if (grupo === "usuarios") {
     if (!alteracoes || typeof alteracoes !== "object" || Array.isArray(alteracoes)) throw new Error("ALTERACOES_INVALIDAS");
     const entries=Object.entries(alteracoes), campo=entries[0]?.[0];

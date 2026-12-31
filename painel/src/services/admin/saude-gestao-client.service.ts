@@ -1,4 +1,5 @@
 import "server-only";
+import { portalSaudeDisponivel } from "./saude-convites-portal.service";
 import { validarPagamentos } from "@/lib/saude-pagamentos";
 
 import {
@@ -69,6 +70,10 @@ export function pagamentosSaudeDisponiveis(endpoint: string, instancia: string):
   if(process.env.M1M_SAUDE_GESTAO_ENABLED!=="true"||process.env.M1M_SAUDE_GESTAO_WRITE_ENABLED!=="true")return false;
   try { exigirGravacaoInstanciaAutorizada(validarSaudeGestaoEndpoint(endpoint),instancia,"pagamentos");return true; } catch { return false; }
 }
+export function convitesSaudeDisponiveis(endpoint:string,instancia:string,companyId?:string):boolean {
+  if(!portalSaudeDisponivel(endpoint,instancia,companyId)||process.env.M1M_SAUDE_GESTAO_ENABLED!=="true"||process.env.M1M_SAUDE_GESTAO_WRITE_ENABLED!=="true")return false;
+  try{exigirGravacaoInstanciaAutorizada(validarSaudeGestaoEndpoint(endpoint),instancia,"convites");return true;}catch{return false;}
+}
 function obterBasicInstanciaProtegida(
   url: URL,
   instancia: string,
@@ -134,6 +139,7 @@ async function executarSaudeGestao(
   );
 
   if (grupo === "pagamentos" && !pagamentosSaudeDisponiveis(destino.endpoint,destino.instancia)) throw new Error("GRAVACAO_INSTANCIA_DESABILITADA");
+  if(grupo==="convites"&&(!alteracoes||!convitesSaudeDisponiveis(destino.endpoint,destino.instancia)))throw new Error("CONVITE_DESABILITADO");
   if (alteracoes !== undefined) {
     if (!isSaudeGrupoEditavel(grupo)) throw new Error("GRUPO_NAO_AUTORIZADO");
     exigirGravacaoInstanciaAutorizada(url, destino.instancia, grupo);
@@ -285,6 +291,7 @@ async function executarSaudeGestao(
     : grupo === "profissionais" ? ["registros","registro"]
     : grupo === "horarios" ? ["semana","resumo","disponibilidades","profissionais","disponibilidade"]
     : grupo === "pagamentos" ? ["configuracao"]
+    : grupo === "convites" ? ["usuario_id","token","expira_em"]
     : grupo === "usuarios" ? (alteracoes ? ["registros",Object.keys(alteracoes)[0]] : ["registros"])
     : (alteracoes ? ["instancia","estado","configurado","acao","qr"] : ["instancia","estado","configurado"]);
 
@@ -340,6 +347,11 @@ async function executarSaudeGestao(
   }
 
   if(grupo==="pagamentos")validarPagamentos(resultado.dados.configuracao);
+  if(grupo==="convites"){
+    const {usuario_id,token,expira_em}=resultado.dados;
+    const now=Math.floor(Date.now()/1000);
+    if(usuario_id!==alteracoes?.usuario_id||!/^[a-f0-9]{64}$/.test(token)||!/^[1-9][0-9]{0,11}$/.test(expira_em)||Number(expira_em)<=now||Number(expira_em)>now+72*3600+120)throw new Error("CONVITE_INVALIDO");
+  }
   if(grupo==="whatsapp"&&alteracoes){
     const qr=resultado.dados.qr;
     if(typeof qr!=="string"||(qr!==""&&(!/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(qr)||qr.length>60000)))throw new Error("QR_INVALIDO");

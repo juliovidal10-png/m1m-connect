@@ -14,10 +14,11 @@ export type SaudeGestaoGrupo =
   | "horarios"
   | "usuarios"
   | "whatsapp"
-  | "pagamentos";
+  | "pagamentos"
+  | "convites";
 
 export function isSaudeGestaoGrupo(g: unknown): g is SaudeGestaoGrupo {
-  return typeof g === "string" && ["clinica","microsite","profissionais","horarios","usuarios","assistente","whatsapp","pagamentos"].includes(g);
+  return typeof g === "string" && ["clinica","microsite","profissionais","horarios","usuarios","assistente","whatsapp","pagamentos","convites"].includes(g);
 }
 
 export type SaudeGestaoLeitura = {
@@ -85,7 +86,7 @@ export function prepararSaudeGestaoLeitura(
   instancia: string,
   grupo: SaudeGestaoGrupo,
 ): SaudeGestaoSolicitacao {
-  if (!isSaudeGestaoGrupo(grupo)) {
+  if (!isSaudeGestaoGrupo(grupo) || grupo === "convites") {
     throw new Error("GRUPO_NAO_AUTORIZADO");
   }
 

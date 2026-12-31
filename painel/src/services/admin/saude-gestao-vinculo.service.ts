@@ -1,4 +1,5 @@
 import "server-only";
+import { linkEntradaSaude } from "./saude-convites-portal.service";
 
 import { prisma } from "@/lib/prisma";
 
@@ -9,6 +10,7 @@ import {
 import {
   validarSaudeGestaoEndpoint,
   pagamentosSaudeDisponiveis,
+  convitesSaudeDisponiveis,
 } from "./saude-gestao-client.service";
 
 export type SaudeVinculoRegistro = {
@@ -212,12 +214,14 @@ export async function consultarEstadoComercialSaude(
 
   let operacionalDisponivel = false;
   let pagamentosDisponivel = false;
+  let convitesDisponivel = false;
 
   if (registro.provisioningStatus === "READY") {
     try {
       const vinculo = validarSaudeVinculo(companyId, registro);
       operacionalDisponivel = true;
       pagamentosDisponivel = pagamentosSaudeDisponiveis(vinculo.endpoint,vinculo.instancia);
+      convitesDisponivel = convitesSaudeDisponiveis(vinculo.endpoint,vinculo.instancia,companyId);
     } catch {
       // Incomplete READY must never enable operational forms.
     }
@@ -230,5 +234,7 @@ export async function consultarEstadoComercialSaude(
     provisioningStatus: registro.provisioningStatus,
     operacionalDisponivel,
     pagamentosDisponivel,
+    convitesDisponivel,
+    ...(convitesDisponivel?{linkEntrada:linkEntradaSaude()}:{}),
   };
 }

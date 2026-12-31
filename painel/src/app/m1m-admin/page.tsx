@@ -3013,26 +3013,7 @@ setCreatingCompany(
                           </div>
 
                           <div className="flex flex-wrap gap-2 lg:justify-end">
-                            {company.admin?.firstAccessPending && (
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  void handleRegenerateFirstAccess(
-                                    company,
-                                  )
-                                }
-                                disabled={
-                                  regeneratingInviteCompanyId ===
-                                  company.id
-                                }
-                                className="h-10 rounded-xl border border-[#006B4E]/20 bg-[#006B4E]/5 px-4 text-xs font-bold text-[#073F37] transition hover:border-[#006B4E]/35 hover:bg-[#006B4E]/10 disabled:cursor-not-allowed disabled:opacity-50"
-                              >
-                                {regeneratingInviteCompanyId ===
-                                company.id
-                                  ? "Gerando..."
-                                  : "Regerar convite"}
-                              </button>
-                            )}
+
 
                             <button
                               type="button"

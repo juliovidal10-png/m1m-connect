@@ -127,7 +127,7 @@ export async function GET(request: NextRequest) {
     grupos.length > 1 ||
     (
       grupos.length === 1 &&
-      !isSaudeGestaoGrupo(grupos[0])
+      (!isSaudeGestaoGrupo(grupos[0])||grupos[0]==="convites")
     )
   ) {
     return responder(

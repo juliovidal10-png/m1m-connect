@@ -1,4 +1,6 @@
 import "server-only";
+import { linkConviteSaude } from "./saude-convites-portal.service";
+import { convitesSaudeDisponiveis } from "./saude-gestao-client.service";
 
 import {
   resolverSaudeVinculo,
@@ -97,7 +99,7 @@ export async function lerConfiguracaoSaude(
     throw new Error("EMPRESA_INVALIDA");
   }
 
-  if (!isSaudeGestaoGrupo(grupo)) {
+  if (!isSaudeGestaoGrupo(grupo)||grupo==="convites") {
     throw new Error("GRUPO_INVALIDO");
   }
 
@@ -173,6 +175,7 @@ export async function gravarConfiguracaoSaude(
     companyId,
   );
 
+  if(grupo==="convites"&&!convitesSaudeDisponiveis(vinculo.endpoint,vinculo.instancia,companyId))throw new Error("CONVITE_DESABILITADO");
   if (vinculo.companyId !== companyId) {
     throw new Error("VINCULO_DIVERGENTE");
   }
@@ -202,7 +205,7 @@ export async function gravarConfiguracaoSaude(
       companyId: vinculo.companyId,
       companyName: vinculo.companyName,
       grupo,
-      dados,
+      dados:grupo==="convites"?{usuario_id:dados.usuario_id,link:linkConviteSaude(dados.token),expira_em:dados.expira_em}:dados,
     };
   } finally {
     segredo.fill(0);
