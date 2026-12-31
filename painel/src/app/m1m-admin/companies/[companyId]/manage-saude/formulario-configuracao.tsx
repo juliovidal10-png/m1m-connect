@@ -227,6 +227,55 @@ export default function FormularioConfiguracao({
     }
   }
 
+  if (grupo === "clinica") {
+    const grupos = [
+      { titulo: "Identificação", chaves: ["nome","slogan"] },
+      { titulo: "Localização", chaves: ["endereco","localizacao_url"] },
+      { titulo: "Contatos", chaves: ["telefone","whatsapp","email"] },
+      { titulo: "Horário de funcionamento", chaves: ["horarios"] },
+    ];
+    return (
+      <form onSubmit={event=>{event.preventDefault();void salvar();}} className="overflow-hidden rounded-xl border border-[#D6E7DF] bg-white shadow-sm">
+        <header className="border-b border-[#E5EBE8] px-5 py-5 sm:px-6">
+          <p className="text-xs font-semibold text-[#006B4E]">Clínica</p>
+          <h3 className="mt-1 text-xl font-bold">Informações da clínica</h3>
+          <p className="mt-2 text-sm leading-6 text-slate-600">Dados institucionais utilizados nos canais oficiais de atendimento da clínica.</p>
+        </header>
+        <div className="space-y-7 p-5 sm:p-6">
+          {grupos.map(({titulo,chaves})=>(
+            <section key={titulo} aria-label={titulo} className="space-y-4 border-b border-[#E5EBE8] pb-6 last:border-0 last:pb-0">
+              <h4 className="text-sm font-bold text-[#073F37]">{titulo}</h4>
+              <div className="grid gap-4 md:grid-cols-2">
+                {chaves.map(chave=>{
+                  const c=campos.clinica.find(x=>x.chave===chave)!;
+                  const tel=chave==="telefone"||chave==="whatsapp", readonly=c.limite===undefined, wide=["endereco","localizacao_url","email","horarios"].includes(chave);
+                  return <label key={chave} className={"block min-w-0 "+(wide?"md:col-span-2":"")}>
+                    <span className="text-sm font-semibold">{chave==="localizacao_url"?"Link da localização (Google Maps)":c.rotulo}</span>
+                    <input type={tel?"tel":chave==="email"?"email":chave==="localizacao_url"?"url":"text"} inputMode={tel?"tel":undefined} autoComplete="off" readOnly={readonly} disabled={salvando||incerto} maxLength={c.limite}
+                      value={valores[chave]} placeholder={tel?(chave==="whatsapp"?"(00) 90000-0000":"(00) 0000-0000"):undefined}
+                      onChange={e=>{const valor=tel?mascaraTelefoneBR(e.target.value,chave==="whatsapp"?"whatsapp":"telefone"):e.target.value;setValores(a=>({...a,[chave]:valor}));setSucesso("");setErro("");}}
+                      className={"mt-2 w-full rounded-lg border p-3 text-sm "+(readonly?"border-slate-200 bg-slate-50":"border-[#D6E7DF] bg-white")} />
+                    {readonly&&<span className="mt-1 block text-xs text-slate-500">{chave==="horarios"?"Edite em Horários e disponibilidades.":"Gerenciado pela administração da plataforma."}</span>}
+                  </label>
+                })}
+              </div>
+            </section>
+          ))}
+          <p className="text-xs text-slate-500">A identidade visual e as cores permanecem no módulo Microsite.</p>
+          {erro&&<p role="alert" className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">{erro}</p>}
+          {sucesso&&<p role="status" className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-900">{sucesso}</p>}
+          <div className="flex flex-wrap items-center justify-end gap-3 border-t border-[#E5EBE8] pt-4">
+            <span className="text-xs text-slate-500">{quantidade} campo(s) alterado(s)</span>
+            <button type="button" disabled={salvando||incerto||quantidade===0} onClick={()=>{setValores({...original});setErro("");setSucesso("");}} className="rounded-lg border border-slate-300 px-4 py-2.5 text-sm disabled:opacity-50">Descartar alterações</button>
+            {incerto&&<button type="button" onClick={()=>window.location.reload()} className="rounded-lg border border-slate-300 px-4 py-2.5 text-sm">Recarregar configuração</button>}
+            <button type="submit" disabled={salvando||incerto||quantidade===0} className="rounded-lg bg-[#006B4E] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#073F37] disabled:opacity-50">{salvando?"Salvando...":"Salvar alterações"}</button>
+          </div>
+        </div>
+      </form>
+    );
+  }
+
+
   return (
     <form
       className="grid gap-4 md:grid-cols-2"
@@ -241,42 +290,6 @@ export default function FormularioConfiguracao({
             {campo.rotulo}
           </span>
 
-          {grupo === "clinica" &&
-          (campo.chave === "telefone" ||
-            campo.chave === "whatsapp") ? (
-          <input
-            type="tel"
-            inputMode="tel"
-            autoComplete="off"
-            disabled={salvando || incerto}
-            maxLength={15}
-            placeholder={
-              campo.chave === "whatsapp"
-                ? "(00) 90000-0000"
-                : "(00) 0000-0000"
-            }
-            value={valores[campo.chave]}
-            onChange={event => {
-              const tipo =
-                campo.chave === "whatsapp"
-                  ? "whatsapp" : "telefone";
-
-              const valor = mascaraTelefoneBR(
-                event.target.value,
-                tipo,
-              );
-
-              setValores(anterior => ({
-                ...anterior,
-                [campo.chave]: valor,
-              }));
-
-              setSucesso("");
-              setErro("");
-            }}
-            className="mt-2 w-full rounded-xl border border-slate-300 bg-white p-3 text-sm"
-          />
-          ) : (
           <textarea
             rows={campo.linhas ?? 2}
             readOnly={campo.limite === undefined}
@@ -303,7 +316,6 @@ export default function FormularioConfiguracao({
               )
             }
           />
-          )}
 
           {campo.limite === undefined && (
             <span className="text-xs text-slate-500">
