@@ -19,6 +19,7 @@ const ativo=(v:unknown)=>v===1||v==="1"||v===true;
 export default function ModulosOperacionais({companyId,grupo,dados,onClinica}:{companyId:string;grupo:string;dados:Record<string,unknown>;onClinica:()=>void}){
   const [atual,setAtual]=useState(dados);
   const [sem,setSem]=useState(()=>semana(dados.semana));
+  const [pausas,setPausas]=useState(()=>Object.fromEntries(Object.entries(semana(dados.semana)).map(([k,v])=>[k,Boolean(v.inicio2||v.fim2)])));
   const [cores,setCores]=useState(()=>Object.fromEntries(["cor_principal","cor_secundaria","cor_suave"].map(k=>[k,String(dados[k]||"#006B4E")])));
   const [disp,setDisp]=useState<{id:number;profissional_id:number;dia_semana:number;inicio:string;fim:string;ativo:number}|null>(null);
   const [prof,setProf]=useState<ReturnType<typeof novo>|null>(null);
@@ -33,7 +34,7 @@ export default function ModulosOperacionais({companyId,grupo,dados,onClinica}:{c
       const r=await resp.json();
       if(!resp.ok||r.companyId!==companyId||r.grupo!==grupo||!r.dados)throw Error("Não foi possível confirmar o salvamento. Atualize e confira os dados.");
       for(const [k,v] of Object.entries(alteracoes))if(r.dados[k]!==v)throw Error("Salvamento não confirmado. Reabra o módulo.");
-      setAtual(r.dados);if(grupo==="horarios"){setSem(semana(r.dados.semana));setDisp(null);}if(grupo==="profissionais")setProf(null);if(grupo==="usuarios")setUsuario(null);setRetorno(grupo==="whatsapp"?(r.dados.estado==="open"?"WhatsApp conectado.":r.dados.qr?"QR Code gerado.":"QR indisponível. Atualize o status."):grupo==="usuarios"&&alteracoes.novo_usuario?"Usuário cadastrado. Primeiro acesso pendente.":"Configurações salvas com sucesso.");
+      setAtual(r.dados);if(grupo==="horarios"){setSem(semana(r.dados.semana));setPausas(Object.fromEntries(Object.entries(semana(r.dados.semana)).map(([k,v])=>[k,Boolean(v.inicio2||v.fim2)])));setDisp(null);}if(grupo==="profissionais")setProf(null);if(grupo==="usuarios")setUsuario(null);setRetorno(grupo==="whatsapp"?(r.dados.estado==="open"?"WhatsApp conectado.":r.dados.qr?"QR Code gerado.":"QR indisponível. Atualize o status."):grupo==="usuarios"&&alteracoes.novo_usuario?"Usuário cadastrado. Primeiro acesso pendente.":"Configurações salvas com sucesso.");
     }catch(e){setErro(e instanceof Error?e.message:"Não foi possível salvar.");}finally{setOcupado(false)}
   }
   async function atualizarWhatsApp(){
@@ -57,11 +58,28 @@ export default function ModulosOperacionais({companyId,grupo,dados,onClinica}:{c
       <div className={soft}><h3 className="text-sm font-semibold">Imagens da identidade</h3><p className="mt-2 text-xs break-all">Logo: {String(atual.logo||"Padrão")}</p><p className="mt-1 text-xs break-all">Foto: {String(atual.foto||"Padrão")}</p><p className="mt-2 text-xs text-slate-600">O catálogo de especialidades é gerado pelos profissionais cadastrados.</p></div>
     </>}
     {grupo==="horarios"&&<>
-      <p className="text-sm text-slate-600">Funcionamento geral da clínica. Não altera automaticamente o horário de cada profissional.</p>
-      <form onSubmit={e=>{e.preventDefault();void salvar({semana:JSON.stringify(sem)})}} className="space-y-3">
-        {dias.map((d,i)=>{const k=String(i+1),v=sem[k]||emptyDia();return <div key={d} className="rounded-xl border border-[#D6E7DF] p-3"><div className="flex items-center justify-between gap-3"><span className="font-semibold text-sm">{d}</span><label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={v.aberto==="1"} onChange={e=>setSem(s=>({...s,[k]:e.target.checked?{...emptyDia(),aberto:"1",inicio:"08:00",fim:"17:00"}:emptyDia()}))}/>Aberto</label></div>{v.aberto==="1"&&<div className="mt-2 grid grid-cols-2 gap-3 md:grid-cols-4">{([["inicio","Início"],["fim","Fim"],["inicio2","2º início"],["fim2","2º fim"]] as const).map(([f,l])=><label key={f} className="text-xs font-semibold">{l}<input type="time" className={campo} value={v[f]} required={f==="inicio"||f==="fim"} onChange={e=>alterarDia(k,f,e.target.value)}/></label>)}</div>}</div>})}
-        <button className={botao} disabled={ocupado}>Salvar horários</button>
-      </form>
+      <section aria-label="Horário geral da clínica" className="overflow-hidden rounded-xl border border-[#D6E7DF] bg-white">
+        <header className="border-b border-[#D6E7DF] px-5 py-5 sm:px-6"><p className="text-xs font-semibold text-[#006B4E]">Horário geral da clínica</p><h3 className="mt-1 text-xl font-bold">Horários de atendimento</h3><p className="mt-2 text-sm text-slate-600">Configure os dias e períodos de funcionamento. As disponibilidades individuais dos profissionais são independentes.</p></header>
+        <form onSubmit={e=>{e.preventDefault();void salvar({semana:JSON.stringify(sem)})}} className="space-y-4 p-4 sm:p-6">
+          {dias.map((d,i)=>{
+            const k=String(i+1),v=sem[k]||emptyDia(),aberto=v.aberto==="1",almoco=Boolean(pausas[k]),integral=aberto&&!almoco&&v.inicio==="00:00"&&v.fim==="23:59";
+            const mudar=(dia:Dia)=>setSem(s=>({...s,[k]:dia}));
+            const campos=almoco?([["inicio","Abertura"],["fim","Saída para almoço"],["inicio2","Retorno do almoço"],["fim2","Fechamento"]] as const):([["inicio","Abertura"],["fim","Fechamento"]] as const);
+            return <fieldset key={d} aria-label={d} className="min-w-0 rounded-xl border border-[#D6E7DF] bg-white p-4 sm:p-5">
+              <div className="flex flex-wrap justify-between gap-3">
+                <div><h4 className="font-semibold text-sm">{d}</h4><label className="mt-3 flex items-center gap-2 text-sm"><input type="checkbox" className="accent-[#006B4E]" checked={aberto} onChange={e=>{setPausas(s=>({...s,[k]:false}));mudar(e.target.checked?{...emptyDia(),aberto:"1",inicio:"08:00",fim:"17:00"}:emptyDia())}}/>Clínica aberta neste dia</label></div>
+                {aberto&&<label className="flex items-center gap-2 self-start text-sm"><input type="checkbox" className="accent-[#006B4E]" checked={integral} onChange={e=>{setPausas(s=>({...s,[k]:false}));mudar(e.target.checked?{...emptyDia(),aberto:"1",inicio:"00:00",fim:"23:59"}:{...emptyDia(),aberto:"1",inicio:"08:00",fim:"17:00"})}}/>Atendimento 24 horas</label>}
+              </div>
+              {aberto&&!integral&&<>
+                <label className="mt-4 flex items-center gap-2 text-sm"><input type="checkbox" className="accent-[#006B4E]" checked={almoco} onChange={e=>{setPausas(s=>({...s,[k]:e.target.checked}));mudar(e.target.checked?{...v,fim:"",inicio2:"",fim2:v.fim||"17:00"}:{...v,fim:v.fim2||v.fim,inicio2:"",fim2:""})}}/>Fecha para almoço</label>
+                <div className="mt-4 grid grid-cols-1 gap-3 min-[450px]:grid-cols-2 lg:grid-cols-4">{campos.map(([f,l])=><label key={f} className="text-xs font-medium text-slate-600">{l}<input type="time" className={campo} value={v[f]} required onChange={e=>alterarDia(k,f,e.target.value)}/></label>)}</div>
+              </>}
+              {integral&&<p className="mt-3 text-xs text-[#006B4E]">Dia inteiro, das 00:00 às 23:59.</p>}
+            </fieldset>;
+          })}
+          <div className="flex justify-end"><button className={botao} disabled={ocupado}>Salvar horários</button></div>
+        </form>
+      </section>
       <div className={soft}><div className="flex flex-wrap justify-between gap-3"><h3 className="font-semibold">Disponibilidades individuais</h3><button type="button" className={botao} onClick={()=>setDisp({id:0,profissional_id:0,dia_semana:1,inicio:"08:00",fim:"12:00",ativo:1})}>+ Nova disponibilidade</button></div>{lista(atual.disponibilidades).length===0?<p className="mt-2 text-sm text-slate-600">Nenhuma disponibilidade individual cadastrada. Atendimento por ordem de chegada não exige horário de agendamento.</p>:lista(atual.disponibilidades).map((x,i)=><div key={i} className="mt-2 flex justify-between gap-2 border-b border-[#D6E7DF] pb-2"><p className="text-sm">{String(x.nome)} · {dias[Number(x.dia_semana)-1]||String(x.dia_semana)} · {String(x.inicio).slice(0,5)}–{String(x.fim).slice(0,5)} · {ativo(x.ativo)?"Ativo":"Inativo"}</p><button className="text-sm font-semibold text-[#006B4E]" onClick={()=>setDisp({id:Number(x.id),profissional_id:Number(x.profissional_id),dia_semana:Number(x.dia_semana),inicio:String(x.inicio).slice(0,5),fim:String(x.fim).slice(0,5),ativo:ativo(x.ativo)?1:0})}>Editar</button></div>)}</div>
       {disp&&<form className="space-y-3 rounded-xl border border-[#006B4E] p-4" onSubmit={e=>{e.preventDefault();void salvar({disponibilidade:JSON.stringify(disp)})}}><h3 className="font-semibold">Disponibilidade individual</h3><div className="grid gap-3 sm:grid-cols-2"><label className="text-sm font-semibold">Profissional<select required className={campo} value={disp.profissional_id||""} onChange={e=>setDisp(p=>p?{...p,profissional_id:Number(e.target.value)}:p)}><option value="">Selecione</option>{lista(atual.profissionais).filter(x=>ativo(x.ativo)).map(x=><option key={String(x.id)} value={Number(x.id)}>{String(x.nome)}</option>)}</select></label><label className="text-sm font-semibold">Dia da semana<select className={campo} value={disp.dia_semana} onChange={e=>setDisp(p=>p?{...p,dia_semana:Number(e.target.value)}:p)}>{dias.map((x,i)=><option key={x} value={i+1}>{x}</option>)}</select></label><label className="text-sm font-semibold">Início<input type="time" className={campo} required value={disp.inicio} onChange={e=>setDisp(p=>p?{...p,inicio:e.target.value}:p)}/></label><label className="text-sm font-semibold">Fim<input type="time" className={campo} required value={disp.fim} onChange={e=>setDisp(p=>p?{...p,fim:e.target.value}:p)}/></label></div><label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={disp.ativo===1} onChange={e=>setDisp(p=>p?{...p,ativo:e.target.checked?1:0}:p)}/>Disponibilidade ativa</label><div className="flex gap-3"><button disabled={ocupado} className={botao}>Salvar disponibilidade</button><button type="button" className="font-semibold text-sm" onClick={()=>setDisp(null)}>Cancelar</button></div></form>}
     </>}
