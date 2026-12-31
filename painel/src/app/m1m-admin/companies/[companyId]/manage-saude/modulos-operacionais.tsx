@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { mascaraTelefoneBR } from "@/lib/m1m-formatacao-br";
 
 type Linha = Record<string, string | number | null | boolean>;
@@ -60,6 +60,32 @@ export default function ModulosOperacionais({companyId,grupo,dados,onClinica,con
     }catch(e){setErro(e instanceof Error?e.message:"Conexão indisponível.");}finally{setOcupado(false)}
   }
 
+  const qrVisivel=grupo==="whatsapp"&&typeof atual.qr==="string"&&atual.qr.startsWith("data:image/png;base64,")&&atual.estado!=="open";
+  useEffect(()=>{
+    // Same read-only status polling pattern as the reference; generating QR remains an explicit action.
+    if(!qrVisivel||ocupado)return;
+    let ativo=true,timer:ReturnType<typeof setTimeout>|undefined,controller:AbortController|undefined;
+    const fim=Date.now()+180000;
+    async function consultar(){
+      if(!ativo)return;
+      if(Date.now()>=fim){setAtual(a=>({...a,qr:""}));setRetorno("Verificação automática encerrada. Gere um novo QR Code se necessário.");return;}
+      if(document.visibilityState==="hidden"){timer=setTimeout(consultar,4000);return;}
+      controller=new AbortController();
+      const timeout=setTimeout(()=>controller?.abort(),15000);
+      try{
+        const r=await fetch("/api/admin/saude/gestao?companyId="+encodeURIComponent(companyId)+"&grupo=whatsapp",{credentials:"same-origin",cache:"no-store",signal:controller.signal});
+        if(!ativo)return;
+        if(r.status===401||r.status===403){setAtual(a=>({...a,qr:""}));setErro("Sessão ou acesso não disponível. Reabra o módulo.");return;}
+        const j=await r.json();
+        if(!ativo||!r.ok||j.companyId!==companyId||j.grupo!=="whatsapp"||!j.dados)return;
+        const d=j.dados;
+        setAtual(prev=>({...d,...(d.configurado==="sim"&&["close","connecting"].includes(d.estado)&&d.instancia===prev.instancia&&typeof prev.qr==="string"?{qr:prev.qr}:{qr:""})}));
+        if(d.estado==="open"){setRetorno("WhatsApp conectado.");setErro("");return;}
+      }catch{}finally{clearTimeout(timeout);if(ativo)timer=setTimeout(consultar,4000);}
+    }
+    timer=setTimeout(consultar,4000);
+    return ()=>{ativo=false;if(timer)clearTimeout(timer);controller?.abort();};
+  },[companyId,qrVisivel,ocupado]);
   const registros=lista(atual.registros);
   const alterarDia=(i:string,k:keyof Dia,v:string)=>setSem(s=>({...s,[i]:{...s[i],[k]:v}}));
   return <div className="space-y-5">
@@ -142,7 +168,7 @@ export default function ModulosOperacionais({companyId,grupo,dados,onClinica,con
             </div>
             <div className="flex min-h-[310px] flex-col items-center justify-center px-5 py-8 text-center md:min-h-[370px]">
               {conectado?<><div className="flex h-[72px] w-[72px] items-center justify-center rounded-2xl bg-[#EFF6F3] text-[#006B4E]"><svg className="h-9 w-9" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg></div><h4 className="mt-5 text-base font-bold">WhatsApp conectado</h4><p className="mt-2 max-w-sm text-sm leading-6 text-slate-600">A conexão foi estabelecida. A ativação do atendimento e da IA é uma etapa separada.</p></>:
-                qr?<><img src={qr} alt="QR Code para conectar WhatsApp da clínica" className="w-64 max-w-full rounded-xl border border-[#D6E7DF] bg-white p-3 shadow-sm"/><h4 className="mt-4 text-base font-semibold">Escaneie pelo WhatsApp</h4><p className="mt-2 max-w-sm text-sm leading-6 text-slate-600">Após a leitura, atualize o status. Se o código expirar, gere outro.</p><button type="button" disabled={ocupado||!podeGerar} className={botao+" mt-4"} onClick={()=>void salvar({acao:"gerar_qr"})}>Gerar novo QR Code</button></>:
+                qr?<><img src={qr} alt="QR Code para conectar WhatsApp da clínica" className="w-64 max-w-full rounded-xl border border-[#D6E7DF] bg-white p-3 shadow-sm"/><h4 className="mt-4 text-base font-semibold">Escaneie pelo WhatsApp</h4><p className="mt-2 max-w-sm text-sm leading-6 text-slate-600">Após a leitura, o status será atualizado automaticamente. Se o código expirar, gere outro.</p><button type="button" disabled={ocupado||!podeGerar} className={botao+" mt-4"} onClick={()=>void salvar({acao:"gerar_qr"})}>Gerar novo QR Code</button></>:
                 <><div className="flex h-[72px] w-[72px] items-center justify-center rounded-2xl bg-[#EFF6F3] text-[#006B4E]"><svg className="h-8 w-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><rect x="3.5" y="3.5" width="6" height="6" rx=".6"/><rect x="14.5" y="3.5" width="6" height="6" rx=".6"/><rect x="3.5" y="14.5" width="6" height="6" rx=".6"/><path d="M14.5 14.5h3v3m3-3v6h-6v-3m3 3v-3" strokeLinecap="round" strokeLinejoin="round"/></svg></div><h4 className="mt-5 text-base font-bold">{podeGerar?"Gere o QR Code":configurado?"Conexão indisponível":"Conexão ainda não configurada"}</h4><p className="mt-2 max-w-sm text-sm leading-6 text-slate-600">{podeGerar?"Clique abaixo para preparar a conexão da clínica com o WhatsApp.":configurado?"Atualize o status para verificar a disponibilidade.":"A instância desta clínica precisa ser configurada pela M1M."}</p>{podeGerar&&<button type="button" disabled={ocupado} className={botao+" mt-6 shadow-sm"} onClick={()=>void salvar({acao:"gerar_qr"})}>{ocupado?"Preparando…":"Gerar QR Code"}</button>}</>}
             </div>
           </section>
